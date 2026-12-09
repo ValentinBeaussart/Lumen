@@ -41,6 +41,10 @@ kept by id (`theme` in the preferences).
 | Volcano | pack (`assets/themes/volcano`) | `PictureBackdrop` | none | embers |
 | Napoleon | pack (`assets/themes/napoleon`), this fork | `PictureBackdrop` | none | golden embers |
 
+This fork offers only Space, Napoleon and the packs stored on the TV (`Themes.BUILT_IN` holds Space
+alone, and the Volcano pack is gone from the assets); Fireworks and Volcano (drawn) stay in the code,
+out of the list, and a preference naming them falls back to Space.
+
 Space and Fireworks are one class, `SpaceTheme`, in two instances. Space's options keep their old
 preference keys; `Cosmos.setOption` maps them, and finds the real sky itself (where home is through
 `Place`, the catalogue from `stars.bin`). `Prefs.migrate` turned the old Sky › Backdrop choice into

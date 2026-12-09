@@ -6,6 +6,12 @@ All notable changes to Lumen are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1.4] - 2026-12-09
+
+### Changed
+
+- Lumen settings › Theme offers Espace, Napoléon and the themes stored on the TV (Notre mariage) only: Feux d'artifice, Volcan and Volcan (dessiné) are gone. A TV that wore one of them comes back to Espace.
+
 ## [1.8.1.3] - 2026-12-09
 
 ### Added

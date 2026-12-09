@@ -93,7 +93,11 @@ private photo. Push one with adb, one file at a time (pushing the folder fails o
 adb shell mkdir -p /sdcard/Android/data/com.arzaroth.lumen/files/themes/<folder>
 adb push theme.json <picture> /sdcard/Android/data/com.arzaroth.lumen/files/themes/<folder>/
 adb shell am force-stop com.arzaroth.lumen   # Lumen looks again at its next start
+adb shell settings put secure enabled_accessibility_services com.arzaroth.lumen/.LumenKeys
 ```
+
+A force stop also turns `LumenKeys` off (Android drops a force-stopped app's accessibility
+services), hence the last line; an update does not.
 
 Keep a stored picture near the screen's size (about 2048 x 1152): it is decoded whole and read pixel
 by pixel for the glow and the stars.

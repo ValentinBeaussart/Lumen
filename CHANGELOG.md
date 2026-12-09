@@ -6,6 +6,13 @@ All notable changes to Lumen are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1.3] - 2026-12-09
+
+### Added
+
+- Napoléon comes alive: embers rise from six fires of the bivouac, torches patrol the camp and a shooting star crosses the sky now and then.
+- Theme packs: sparks from several points, and two new layers, `torches` (lights walking paths back and forth) and `meteors` (shooting stars).
+
 ## [1.8.1.2] - 2026-12-09
 
 ### Added

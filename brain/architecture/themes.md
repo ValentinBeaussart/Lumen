@@ -81,7 +81,15 @@ layers bring it to life.
 - `stars`: the picture's stars (small bright grey points above `above`), the `count` brightest,
   twinkle.
 - `sparks`: thrown from `from` in a fan between the `angle`s (degrees, -90 straight up), cooling
-  through `colors`; `rate` per second, scaled by each app's vigour. Eruptions throw a burst.
+  through `colors`; `rate` per second, scaled by each app's vigour. Eruptions throw a burst. `from` can also be a list of
+  points, `[[x, y], ...]`: each spark leaves from one of them, picked at random (the bivouac's fires).
+- `torches`: `count` lights to each of the `paths` (`[x0, y0, x1, y1, ...]`, fractions of the
+  picture), walking it to the end and back at `speed` (of the picture's width per second), a dim
+  halo around a flickering flame of `size`, in the first of `colors`.
+- `meteors`: a shooting star every `every` seconds (a range), starting in the top `above` of the
+  screen, crossing it at `speed` (of the screen's width per second, a range) and `angle` degrees
+  below the horizontal (a range), left or right, with a tail `length` (of the screen's width) and
+  `size`. At most three at once.
 - `palette` and every layer are optional; a missing colour falls back to Space's.
 
 Packs ship inside the APK (`assets/themes/<folder>`), or sit in the app's own storage,

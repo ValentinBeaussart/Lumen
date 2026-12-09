@@ -45,6 +45,8 @@ final class PictureBackdrop implements Backdrop {
         Pack.Painting painting;
         float[][] flowX = new float[0][], flowY = new float[0][], flowAt = new float[0][];
         float[] flowHeat = new float[0];
+        /** The torches' paths on screen, and the distance along each at each of its points. */
+        float[][] torchX = new float[0][], torchY = new float[0][], torchAt = new float[0][];
 
         Scene(Bitmap picture, Bitmap glow, float k, float left, float top, float glowX, float glowY, float[] starX, float[] starY,
                 float[] starB, float[] starPhase) {
@@ -63,13 +65,19 @@ final class PictureBackdrop implements Backdrop {
     }
 
     private static final float FAR = 0.012f, FAR_Y = 0.012f;
-    private static final int SPARKS = 400, SPRITE = 32, MAX_STARS = 400, PULSES = 400, QUADS = SPARKS + MAX_STARS + PULSES;
+    private static final int SPARKS = 400, SPRITE = 32, MAX_STARS = 400, PULSES = 400, TORCHES = 64, METEORS = 3;
+    private static final int QUADS = SPARKS + MAX_STARS + PULSES + 2 * TORCHES + METEORS;
     /** How long one take of the smoke leads, rising and growing from its origin, and how long the next takes to fade in over it, in seconds. */
     private static final float SMOKE_T = 14f, SMOKE_OVERLAP = 3f;
 
     private final Pack pack;
     private final float s;
-    private final Pack.Layer glowLayer, starLayer, sparkLayer;
+    private final Pack.Layer glowLayer, starLayer, sparkLayer, torchLayer, meteorLayer;
+    /** Where the sparks come from: one point, or one of several picked at random for each spark. */
+    private final float[][] sparkFrom;
+    private final float[] mx = new float[METEORS], my = new float[METEORS], mvx = new float[METEORS], mvy = new float[METEORS];
+    private final float[] mage = new float[METEORS], mlife = new float[METEORS];
+    private float nextMeteor = 4f;
     private final Random rnd = new Random();
     private final float[] px = new float[SPARKS], py = new float[SPARKS], vx = new float[SPARKS], vy = new float[SPARKS];
     private final float[] age = new float[SPARKS], life = new float[SPARKS], size = new float[SPARKS];
@@ -97,6 +105,12 @@ final class PictureBackdrop implements Backdrop {
         glowLayer = layer("glow");
         starLayer = layer("stars");
         sparkLayer = layer("sparks");
+        torchLayer = layer("torches");
+        meteorLayer = layer("meteors");
+        float[][] from = sparkLayer != null ? sparkLayer.points("from") : null;
+        java.util.List<float[]> sources = new java.util.ArrayList<>();
+        for (float[] f : from != null ? from : new float[0][]) if (f.length >= 2) sources.add(f);
+        sparkFrom = sources.isEmpty() ? new float[][] {{0.5f, 0.5f}} : sources.toArray(new float[0][]);
         sparkColors = sparkLayer != null ? sparkLayer.colors("colors", 0xFFFFA040) : new int[] {0xFFFFA040};
         PorterDuffXfermode add = new PorterDuffXfermode(PorterDuff.Mode.ADD);
         glowPaint.setXfermode(add);
@@ -293,6 +307,28 @@ final class PictureBackdrop implements Backdrop {
                 }
             }
         }
+        float[][] paths = torchLayer != null ? torchLayer.points("paths") : null;
+        if (paths != null) {
+            java.util.List<float[]> walks = new java.util.ArrayList<>();
+            for (float[] p : paths) if (p.length >= 4) walks.add(p);
+            int f = walks.size();
+            scene.torchX = new float[f][];
+            scene.torchY = new float[f][];
+            scene.torchAt = new float[f][];
+            for (int i = 0; i < f; i++) {
+                float[] p = walks.get(i);
+                int pts = p.length / 2;
+                scene.torchX[i] = new float[pts];
+                scene.torchY[i] = new float[pts];
+                scene.torchAt[i] = new float[pts];
+                for (int q = 0; q < pts; q++) {
+                    scene.torchX[i][q] = left + p[2 * q] * iw * k;
+                    scene.torchY[i][q] = top + p[2 * q + 1] * ih * k;
+                    if (q > 0) scene.torchAt[i][q] = scene.torchAt[i][q - 1]
+                            + (float) Math.hypot(scene.torchX[i][q] - scene.torchX[i][q - 1], scene.torchY[i][q] - scene.torchY[i][q - 1]);
+                }
+            }
+        }
         return scene;
     }
 
@@ -345,7 +381,7 @@ final class PictureBackdrop implements Backdrop {
 
     /** One spark from the layer's source, thrown `force` times as hard as usual. */
     private void spark(Scene sc, float force) {
-        float[] from = sparkLayer.pair("from", 0.5f, 0.5f), speed = sparkLayer.pair("speed", 0.08f, 0.2f);
+        float[] from = sparkFrom[sparkFrom.length > 1 ? rnd.nextInt(sparkFrom.length) : 0], speed = sparkLayer.pair("speed", 0.08f, 0.2f);
         float[] angle = sparkLayer.pair("angle", -120f, -60f), span = sparkLayer.pair("life", 1f, 2f), sz = sparkLayer.pair("size", 1f, 2f);
         float ih = sc.picture.getHeight() * sc.k, iw = sc.picture.getWidth() * sc.k;
         float a = (float) Math.toRadians(angle[0] + rnd.nextFloat() * (angle[1] - angle[0]));
@@ -359,6 +395,22 @@ final class PictureBackdrop implements Backdrop {
         age[i] = 0f;
         life[i] = span[0] + rnd.nextFloat() * (span[1] - span[0]);
         size[i] = (sz[0] + rnd.nextFloat() * (sz[1] - sz[0])) * s * 1.5f;
+    }
+
+    /** A shooting star across the sky, in a free slot: high on the screen, falling left or right. */
+    private void meteor() {
+        int i = 0;
+        while (i < METEORS && mage[i] < mlife[i]) i++;
+        if (i == METEORS) return;
+        float[] speed = meteorLayer.pair("speed", 0.5f, 0.9f), angle = meteorLayer.pair("angle", 15f, 35f);
+        float v = (speed[0] + rnd.nextFloat() * (speed[1] - speed[0])) * width;
+        float a = (float) Math.toRadians(angle[0] + rnd.nextFloat() * (angle[1] - angle[0]));
+        mvx[i] = (rnd.nextBoolean() ? 1 : -1) * (float) Math.cos(a) * v;
+        mvy[i] = (float) Math.sin(a) * v;
+        mx[i] = width * (0.15f + 0.7f * rnd.nextFloat());
+        my[i] = height * meteorLayer.num("above", 0.45f) * (0.1f + 0.5f * rnd.nextFloat());
+        mage[i] = 0f;
+        mlife[i] = 0.5f + 0.5f * rnd.nextFloat();
     }
 
     @Override
@@ -396,6 +448,20 @@ final class PictureBackdrop implements Backdrop {
                 nextSpark += 1f / Math.max(0.1f, sparkLayer.num("rate", 20f) * look.vigor);
                 spark(sc, 1f);
             }
+        }
+        if (meteorLayer != null && !still && introT < 0f) {
+            nextMeteor -= dt;
+            if (nextMeteor <= 0f) {
+                float[] every = meteorLayer.pair("every", 8f, 20f);
+                nextMeteor = every[0] + rnd.nextFloat() * (every[1] - every[0]);
+                meteor();
+            }
+        }
+        for (int i = 0; i < METEORS; i++) {
+            if (mage[i] >= mlife[i]) continue;
+            mage[i] += dt;
+            mx[i] += mvx[i] * dt;
+            my[i] += mvy[i] * dt;
         }
         float g = sparkLayer != null && sc != null ? sparkLayer.num("gravity", 0.1f) * sc.picture.getHeight() * sc.k : 0f;
         float cx = width / 2f, cy = height / 2f;
@@ -467,6 +533,18 @@ final class PictureBackdrop implements Backdrop {
             quad(q, x - vx[i] * 0.05f, y - vy[i] * 0.05f, x, y, r * (1f - 0.5f * u));
             tint(q++, Apps.withAlpha(ramp(u), Math.round(255 * (1f - u * u) * fade)));
         }
+        q = drawTorches(sc, q, ox, oy, fade);
+        for (int i = 0; i < METEORS; i++) {
+            if (mage[i] >= mlife[i]) continue;
+            float u = mage[i] / mlife[i], a = (float) Math.sin(Math.PI * u), tail = meteorLayer.num("length", 0.12f) * width / Math.max(1f, Math.abs(mvx[i]) + Math.abs(mvy[i]));
+            float hx = mx[i] + ox, hy = my[i] + oy;
+            quad(q, hx - mvx[i] * tail, hy - mvy[i] * tail, hx, hy, meteorLayer.num("size", 2f) * s * 1.5f);
+            int o = q++ * 4, head = Apps.withAlpha(0xFFF4F7FF, Math.round(255 * a * fade));
+            colors[o] = 0;
+            colors[o + 1] = head;
+            colors[o + 2] = head;
+            colors[o + 3] = 0;
+        }
         if (q > 0) dotQuads.draw(c, q, verts, texs, colors, indices, dot);
         precipitation.draw(c, shown);
     }
@@ -517,6 +595,32 @@ final class PictureBackdrop implements Backdrop {
                 float hx = along(xs, at, d), hy = along(ys, at, d), tx = along(xs, at, tail), ty = along(ys, at, tail);
                 quad(q, tx + ox, ty + oy, hx + ox, hy + oy, (1.6f + 2.4f * warm) * s);
                 tint(q++, Apps.withAlpha(Apps.mix(0xFFFFE6A0, 0xFFFF4010, Math.min(1f, u * 1.3f)), Math.round(210 * warm * flicker * fade)));
+            }
+        }
+        return q;
+    }
+
+    /**
+     * The torches: `count` lights to a path, each walking it to the end and back at `speed` (of the
+     * picture's width per second), a dim halo around a bright flame that flickers.
+     */
+    private int drawTorches(Scene sc, int q, float ox, float oy, float fade) {
+        if (still || torchLayer == null) return q;
+        int count = Math.max(1, Math.round(torchLayer.num("count", 2f))), color = torchLayer.colors("colors", 0xFFFFB347)[0];
+        float speed = torchLayer.num("speed", 0.006f) * sc.picture.getWidth() * sc.k, r = torchLayer.num("size", 2f) * s * 1.5f;
+        for (int f = 0; f < sc.torchX.length; f++) {
+            float[] at = sc.torchAt[f];
+            float len = at[at.length - 1];
+            if (len < 1f) continue;
+            for (int t = 0; t < count && q < QUADS - METEORS - 1; t++) {
+                float d = (clock * speed + (t / (float) count + f * 0.37f) * 2f * len) % (2f * len);
+                if (d > len) d = 2f * len - d;
+                float x = along(sc.torchX[f], at, d) + ox, y = along(sc.torchY[f], at, d) + oy;
+                float flicker = 0.75f + 0.25f * (float) Math.sin(clock * 7f + t * 1.3f + f * 2.1f);
+                quad(q, x - 3f * r, y, x + 3f * r, y, 3f * r);
+                tint(q++, Apps.withAlpha(color, Math.round(70 * flicker * fade)));
+                quad(q, x - r, y, x + r, y, r);
+                tint(q++, Apps.withAlpha(color, Math.round(245 * flicker * fade)));
             }
         }
         return q;

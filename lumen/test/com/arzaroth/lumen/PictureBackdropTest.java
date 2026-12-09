@@ -191,4 +191,30 @@ public class PictureBackdropTest {
         run(missing, 0.2f);
         assertEquals(0xFF000000, screen.getPixel(W / 2, H / 2));
     }
+
+    @Test
+    public void torchesWalkTheirPathsAndShootingStarsCrossTheSky() throws Exception {
+        PictureBackdrop b = ready("{\"id\":\"t\",\"image\":\"p.png\",\"layers\":["
+                + "{\"type\":\"sparks\",\"from\":[[0.3,0.7],[0.6,0.7],[0.9]],\"rate\":30},"
+                + "{\"type\":\"torches\",\"paths\":[[0.1,0.8,0.5,0.8,0.9,0.85],[0.2,0.9],[0.4,0.4,0.4,0.4],5],\"count\":3,\"speed\":0.2},"
+                + "{\"type\":\"meteors\",\"every\":[0.1,0.2],\"above\":0.5}]}");
+        assertEquals(2, ((float[][]) Robo.get(b, "sparkFrom")).length);
+        float[][] torchX = Robo.get(Robo.get(b, "scene"), "torchX");
+        assertEquals(2, torchX.length);
+        int shooting = 0;
+        for (int i = 0; i < 200; i++) {
+            b.update(1 / 30f);
+            b.drawBack(canvas);
+            float[] age = Robo.get(b, "mage"), life = Robo.get(b, "mlife");
+            for (int m = 0; m < age.length; m++) if (age[m] < life[m]) shooting++;
+        }
+        assertTrue(shooting > 0);
+        b.setStill(true);
+        run(b, 0.5f);
+        PictureBackdrop plain = ready("{\"id\":\"p\",\"image\":\"p.png\",\"layers\":[{\"type\":\"sparks\",\"from\":\"nowhere\"},"
+                + "{\"type\":\"torches\"}]}");
+        assertEquals(1, ((float[][]) Robo.get(plain, "sparkFrom")).length);
+        run(plain, 0.5f);
+        assertEquals(0, ((float[][]) Robo.get(Robo.get(plain, "scene"), "torchX")).length);
+    }
 }

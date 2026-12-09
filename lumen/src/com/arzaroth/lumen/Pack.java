@@ -67,6 +67,22 @@ final class Pack {
             return v != null && v.length() == 2 ? new float[] {(float) v.optDouble(0, a), (float) v.optDouble(1, b)} : new float[] {a, b};
         }
 
+        /** A list of number arrays, `[[x0, y0, ...], ...]`, or one pair `[x, y]` as a list of one; null when the key holds neither. */
+        float[][] points(String key) {
+            JSONArray v = spec.optJSONArray(key);
+            if (v == null || v.length() == 0) return null;
+            if (v.optJSONArray(0) == null) {
+                return v.length() == 2 ? new float[][] {{(float) v.optDouble(0, 0.5), (float) v.optDouble(1, 0.5)}} : null;
+            }
+            float[][] out = new float[v.length()][];
+            for (int i = 0; i < out.length; i++) {
+                JSONArray p = v.optJSONArray(i);
+                out[i] = new float[p != null ? p.length() : 0];
+                for (int j = 0; j < out[i].length; j++) out[i][j] = (float) p.optDouble(j, 0.5);
+            }
+            return out;
+        }
+
         int[] colors(String key, int fallback) {
             JSONArray v = spec.optJSONArray(key);
             if (v == null || v.length() == 0) return new int[] {fallback};

@@ -1,5 +1,8 @@
 # Home
 
+- **Greeting**: the greeting of the hour, or `greeting_custom` when that string is set (this fork:
+  "Coucou les p'tits Vous"), after the logo `greeting_logo`; Lumen settings › Home screen › Greeting
+  hides both.
 - **Dock**: a glass band with the first five apps (`COLS`); the focused tile lifts with a real shadow
   and shows its name, under a spring-animated glass `Highlight`.
 - Settings and Live TV are left out of the dock and grid (`Apps.HIDDEN`): the Settings and Inputs

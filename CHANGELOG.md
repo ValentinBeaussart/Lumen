@@ -6,6 +6,22 @@ All notable changes to Lumen are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1.1] - 2026-12-09
+
+The first build of Valentin's fork, on top of 1.8.1 and the French translation below.
+
+### Added
+
+- Remote buttons › Everywhere: the remote's app buttons work from inside any app, not only on Home (held keys no longer repeat while it is on).
+- YouTube button › TF1+.
+- "Coucou les p'tits Vous" with the VA logo instead of the greeting of the hour.
+
+### Changed
+
+- TF1+, Netflix, Prime Video, Nightglass and YouTube come first on the dock.
+- The YouTube button opens TF1+ and the remote buttons work everywhere by default.
+- Updates come from `ValentinBeaussart/Lumen`.
+
 ### Added
 
 - Lumen speaks French on a TV set to French: the greeting, the pills, Lumen settings and every menu, the tile menu, the update row and the update screen, and the theme names (Espace, Feux d'artifice, Volcan). The date and the temperature already followed the TV's language.

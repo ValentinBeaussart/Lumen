@@ -8,7 +8,7 @@ The Settings pill opens a dropdown ([../architecture/menus.md](../architecture/m
   - Backdrop: Animations, Motion, Parallax and Weather for every theme, then the current theme's
     own options (Space and Fireworks: Meteors, Sky rotation, Nebula, Real sky).
   - Home screen: Logo, Greeting, Clock, Order (Manual or Most used), Reset tile order.
-  - Remote: Remote buttons, YouTube button (YouTube or SmartTube).
+  - Remote: Remote buttons (On Home, Off or Everywhere), YouTube button (YouTube, SmartTube or TF1+).
   - Boot intro: on/off, Play the intro.
   - Advanced settings: Seasonal events, the update row, the version.
 

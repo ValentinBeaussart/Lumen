@@ -21,6 +21,10 @@ accepts an update signed with the same key as the installed Lumen.
 - `.github/workflows/release.yml` on a `vX.Y.Z` tag: checks the tag is on master, matches the
   version and has changelog notes (`scripts/changelog.sh`), runs the gate, builds the APK signed from
   the repo secrets and publishes the GitHub release with `lumen-X.Y.Z.apk`.
+- This fork releases from `ValentinBeaussart/Lumen` (`Updater.releases`), with APKs signed by the
+  fork's own key in `~/.config/lumen/` and published by hand (`gh release create vX.Y.Z.N
+  lumen-X.Y.Z.N.apk`); its versions add a build number to the upstream version, so versionCode keeps
+  growing across upstream merges (`1.8.1.1` is 1080101).
 - GitHub (`MarcDownHQ/Lumen`) is the source of truth; `git.arzaroth.com` keeps a read-only pull mirror
   as a backup. The project's `release` skill walks the whole pipeline.
 

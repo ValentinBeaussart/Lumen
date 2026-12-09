@@ -55,9 +55,11 @@ public final class LumenActivity extends Activity implements LumenSettings.Host 
     private static final int ZONE_TOP = 0, ZONE_TILES = 1;
     private static final long LONG_PRESS_MS = 550;
     private static final List<String> PREFERRED = Arrays.asList(
+            "fr.tf1.mytf1",
             "com.netflix.ninja",
-            "com.google.android.youtube.tv",
             "com.amazon.amazonvideo.livingroom",
+            "com.marcdownhq.nightglass",
+            "com.google.android.youtube.tv",
             "com.disney.disneyplus",
             "com.apple.atve.androidtv.appletv",
             "com.plexapp.android",
@@ -81,6 +83,7 @@ public final class LumenActivity extends Activity implements LumenSettings.Host 
     private Menu menu;
     private boolean resumed;
     private TextView greeting, title, appsHeader, hint;
+    private LinearLayout greetingRow;
     private DateView date;
     private ClockView clock;
 
@@ -243,7 +246,7 @@ public final class LumenActivity extends Activity implements LumenSettings.Host 
         if (zone == ZONE_TILES && !tiles.isEmpty()) stage.setParallax(parallaxOf(index), parallaxDownOf(index));
         stage.setPace(prefs.getInt(Prefs.PACE, Stage.LIVELY));
         stage.setFlat(prefs.getInt(Prefs.LOGO, 0) == 1);
-        greeting.setVisibility(prefs.getInt(Prefs.GREETING, 0) == 0 ? View.VISIBLE : View.INVISIBLE);
+        greetingRow.setVisibility(prefs.getInt(Prefs.GREETING, 0) == 0 ? View.VISIBLE : View.INVISIBLE);
         updateClock();
         if (resumed) LumenKeys.setHomeInFront(true);
     }
@@ -369,9 +372,19 @@ public final class LumenActivity extends Activity implements LumenSettings.Host 
         header.setOrientation(LinearLayout.VERTICAL);
         greeting = text(500, 28, 0x99FFFFFF);
         greeting.setLetterSpacing(0.02f);
+        greetingRow = new LinearLayout(this);
+        greetingRow.setOrientation(LinearLayout.HORIZONTAL);
+        greetingRow.setGravity(Gravity.CENTER_VERTICAL);
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        logo.setImageResource(R.drawable.greeting_logo);
+        logo.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(46));
+        glp.rightMargin = px(14);
+        greetingRow.addView(logo, glp);
+        greetingRow.addView(greeting);
         clock = new ClockView(this, 148 * s, true);
         date = new DateView(this, 30 * s, 400, 0xB3FFFFFF, 0f, false);
-        header.addView(greeting);
+        header.addView(greetingRow);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.topMargin = px(6) - Math.round(clock.inset());
         clp.leftMargin = -px(6) - Math.round(clock.inset());
@@ -934,7 +947,9 @@ public final class LumenActivity extends Activity implements LumenSettings.Host 
         Calendar now = Calendar.getInstance();
         now.setTimeInMillis(Wall.millis());
         int hour = now.get(Calendar.HOUR_OF_DAY);
-        greeting.setText(hour < 5 ? R.string.good_night : hour < 12 ? R.string.good_morning : hour < 18 ? R.string.good_afternoon : R.string.good_evening);
+        String custom = getString(R.string.greeting_custom);
+        if (!custom.isEmpty()) greeting.setText(custom);
+        else greeting.setText(hour < 5 ? R.string.good_night : hour < 12 ? R.string.good_morning : hour < 18 ? R.string.good_afternoon : R.string.good_evening);
         int format = prefs.getInt(Prefs.CLOCK, 0);
         boolean h24 = format == 0 ? DateFormat.is24HourFormat(this) : format == 1;
         clock.setFormat(h24);

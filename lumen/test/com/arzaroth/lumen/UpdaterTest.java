@@ -77,6 +77,9 @@ public class UpdaterTest {
         assertTrue(Updater.newer("1.1.0", "1.0.0"));
         assertTrue(Updater.newer("v1.10.0", "1.9.9"));
         assertTrue(Updater.newer("2", "1.9"));
+        assertTrue(Updater.newer("1.8.1.2", "1.8.1.1"));
+        assertTrue(Updater.newer("1.9.0.1", "1.8.1.9"));
+        assertTrue(Updater.newer("1.8.1.1", "1.8.1"));
         assertTrue(Updater.newer("1.0.1", "1.0"));
         assertFalse(Updater.newer("1.0.0", "1.0.0"));
         assertFalse(Updater.newer("1.0", "1.0.0"));
@@ -94,7 +97,7 @@ public class UpdaterTest {
             }
         };
         assertEquals("", Updater.installed(missing));
-        assertTrue(Updater.installed(Robo.context()).matches("\\d+\\.\\d+\\.\\d+"));
+        assertTrue(Updater.installed(Robo.context()).matches("\\d+(\\.\\d+){2,3}"));
     }
 
     @Test

@@ -57,6 +57,7 @@ public class ServicesTest {
             info[0] = a.getArgument(0);
             return null;
         }).when(keys).setServiceInfo(org.mockito.ArgumentMatchers.any());
+        app.getSharedPreferences("lumen", Context.MODE_PRIVATE).edit().putInt(Prefs.KEYS, Prefs.KEYS_HOME).commit();
         LumenKeys.setHomeInFront(true);
         Robo.call(keys, "onServiceConnected");
         LumenKeys.setHomeInFront(true);
@@ -103,6 +104,7 @@ public class ServicesTest {
     @Test
     public void remoteButtonsOpenInputsAndApps() {
         LumenKeys keys = Robolectric.setupService(LumenKeys.class);
+        app.getSharedPreferences("lumen", Context.MODE_PRIVATE).edit().putInt(Prefs.YOUTUBE, 0).commit();
         assertTrue(Robo.<Boolean>call(keys, "onKeyEvent", down(KeyEvent.KEYCODE_TV_INPUT)));
         assertEquals(LumenActivity.ACTION_INPUTS, started().getAction());
         assertTrue(Robo.<Boolean>call(keys, "onKeyEvent", down(KeyEvent.KEYCODE_BUTTON_3)));

@@ -13,9 +13,9 @@ final class Prefs {
     static final String QUALITY = "stage_quality", QUALITY_BUILD = "stage_quality_build";
     static final int METEORS_DEFAULT = 2;
     /** Remote buttons: taken on Home only, off, or everywhere (any key filter stops held keys from repeating). */
-    static final int KEYS_HOME = 0, KEYS_OFF = 1, KEYS_EVERYWHERE = 2, KEYS_DEFAULT = KEYS_HOME;
+    static final int KEYS_HOME = 0, KEYS_OFF = 1, KEYS_EVERYWHERE = 2, KEYS_DEFAULT = KEYS_EVERYWHERE;
     /** The YouTube button opens YouTube (0), SmartTube (1) or TF1+ (2). */
-    static final int YOUTUBE_DEFAULT = 0;
+    static final int YOUTUBE_DEFAULT = 2;
 
     private Prefs() {
     }

@@ -97,8 +97,8 @@ final class LumenSettings {
 
     private Menu.Page remote() {
         return new Menu.Page(s(R.string.remote), 640)
-                .add(choice(R.string.remote_buttons, Prefs.KEYS, 0, R.string.on, R.string.off))
-                .add(choice(R.string.youtube_button, Prefs.YOUTUBE, 0, R.string.youtube, R.string.smarttube));
+                .add(choice(R.string.remote_buttons, Prefs.KEYS, Prefs.KEYS_DEFAULT, R.string.keys_home, R.string.off, R.string.keys_everywhere))
+                .add(choice(R.string.youtube_button, Prefs.YOUTUBE, Prefs.YOUTUBE_DEFAULT, R.string.youtube, R.string.smarttube, R.string.tf1));
     }
 
     private Menu.Page intro() {

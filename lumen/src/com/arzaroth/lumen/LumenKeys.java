@@ -12,22 +12,29 @@ public final class LumenKeys extends AccessibilityService {
     private static LumenKeys instance;
     private static boolean homeInFront;
 
-    static final String SMARTTUBE = "org.smarttube.stable";
+    static final String SMARTTUBE = "org.smarttube.stable", TF1 = "fr.tf1.mytf1";
 
     static void setHomeInFront(boolean front) {
         homeInFront = front;
-        if (instance != null) instance.filterKeys(front && instance.enabled());
+        if (instance != null) instance.filterKeys(instance.wanted());
     }
 
     @Override
     protected void onServiceConnected() {
         instance = this;
-        filterKeys(homeInFront && enabled());
+        filterKeys(wanted());
         Relaunch.home(this, true);
     }
 
-    private boolean enabled() {
-        return getSharedPreferences("lumen", MODE_PRIVATE).getInt(Prefs.KEYS, 0) == 0;
+    /** The key filter is on with Home in front, or everywhere when Remote buttons says so. */
+    private boolean wanted() {
+        int mode = getSharedPreferences("lumen", MODE_PRIVATE).getInt(Prefs.KEYS, Prefs.KEYS_DEFAULT);
+        return mode == Prefs.KEYS_EVERYWHERE || mode == Prefs.KEYS_HOME && homeInFront;
+    }
+
+    /** The app the YouTube button opens, by the YouTube button setting. */
+    static String youtubeApp(int choice) {
+        return choice == 1 ? SMARTTUBE : choice == 2 ? TF1 : "com.google.android.youtube.tv";
     }
 
     @Override
@@ -36,7 +43,7 @@ public final class LumenKeys extends AccessibilityService {
         return super.onUnbind(intent);
     }
 
-    // Any key filter stops held keys from repeating (volume moves one step per press), so filter only on Home.
+    // Any key filter stops held keys from repeating (volume moves one step per press), so by default filter only on Home.
     private void filterKeys(boolean on) {
         AccessibilityServiceInfo info = getServiceInfo();
         if (info == null) return;
@@ -55,8 +62,7 @@ public final class LumenKeys extends AccessibilityService {
                 app = null;
                 break;
             case KeyEvent.KEYCODE_BUTTON_3:
-                boolean smart = getSharedPreferences("lumen", MODE_PRIVATE).getInt(Prefs.YOUTUBE, 0) == 1;
-                app = smart ? SMARTTUBE : "com.google.android.youtube.tv";
+                app = youtubeApp(getSharedPreferences("lumen", MODE_PRIVATE).getInt(Prefs.YOUTUBE, Prefs.YOUTUBE_DEFAULT));
                 break;
             case KeyEvent.KEYCODE_BUTTON_4:
                 app = "com.netflix.ninja";

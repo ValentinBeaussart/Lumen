@@ -63,7 +63,10 @@ public class ServicesTest {
         assertTrue((keys.getServiceInfo().flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0);
         LumenKeys.setHomeInFront(false);
         assertEquals(0, keys.getServiceInfo().flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS);
-        app.getSharedPreferences("lumen", Context.MODE_PRIVATE).edit().putInt(Prefs.KEYS, 1).commit();
+        app.getSharedPreferences("lumen", Context.MODE_PRIVATE).edit().putInt(Prefs.KEYS, Prefs.KEYS_EVERYWHERE).commit();
+        LumenKeys.setHomeInFront(false);
+        assertTrue((keys.getServiceInfo().flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0);
+        app.getSharedPreferences("lumen", Context.MODE_PRIVATE).edit().putInt(Prefs.KEYS, Prefs.KEYS_OFF).commit();
         LumenKeys.setHomeInFront(true);
         assertEquals(0, keys.getServiceInfo().flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS);
         keys.onAccessibilityEvent(null);
@@ -107,6 +110,9 @@ public class ServicesTest {
         app.getSharedPreferences("lumen", Context.MODE_PRIVATE).edit().putInt(Prefs.YOUTUBE, 1).commit();
         Robo.call(keys, "onKeyEvent", down(KeyEvent.KEYCODE_BUTTON_3));
         assertEquals("market://details?id=" + LumenKeys.SMARTTUBE, started().getDataString());
+        app.getSharedPreferences("lumen", Context.MODE_PRIVATE).edit().putInt(Prefs.YOUTUBE, 2).commit();
+        Robo.call(keys, "onKeyEvent", down(KeyEvent.KEYCODE_BUTTON_3));
+        assertEquals("market://details?id=" + LumenKeys.TF1, started().getDataString());
         Robo.call(keys, "onKeyEvent", down(KeyEvent.KEYCODE_BUTTON_4));
         assertNotNull(started());
         android.content.Intent netflix = new android.content.Intent(android.content.Intent.ACTION_MAIN)

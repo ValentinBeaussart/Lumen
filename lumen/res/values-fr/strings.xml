@@ -63,6 +63,8 @@
     <string name="cancel">Annuler</string>
     <string name="remote_buttons">Boutons de la télécommande</string>
     <string name="youtube_button">Bouton YouTube</string>
+    <string name="keys_home">Sur l\'accueil</string>
+    <string name="keys_everywhere">Partout</string>
     <string name="play_intro">Lancer l\'intro</string>
     <string name="seasonal_events">Événements saisonniers</string>
 

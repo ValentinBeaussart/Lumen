@@ -12,6 +12,10 @@ final class Prefs {
     /** The stage quality this TV fell to, valid for the install whose update time is QUALITY_BUILD. */
     static final String QUALITY = "stage_quality", QUALITY_BUILD = "stage_quality_build";
     static final int METEORS_DEFAULT = 2;
+    /** Remote buttons: taken on Home only, off, or everywhere (any key filter stops held keys from repeating). */
+    static final int KEYS_HOME = 0, KEYS_OFF = 1, KEYS_EVERYWHERE = 2, KEYS_DEFAULT = KEYS_HOME;
+    /** The YouTube button opens YouTube (0), SmartTube (1) or TF1+ (2). */
+    static final int YOUTUBE_DEFAULT = 0;
 
     private Prefs() {
     }

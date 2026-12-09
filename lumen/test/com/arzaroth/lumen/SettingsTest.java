@@ -180,7 +180,7 @@ public class SettingsTest implements LumenSettings.Host {
         assertEquals("Remote", ((Menu.Page) Robo.call(menu, "top")).title);
         menu.move(1);
         menu.side(1);
-        assertEquals(1, prefs.getInt(Prefs.YOUTUBE, 0));
+        assertEquals((Prefs.YOUTUBE_DEFAULT + 1) % 3, prefs.getInt(Prefs.YOUTUBE, Prefs.YOUTUBE_DEFAULT));
         menu.pop();
 
         menu.move(1);

@@ -133,13 +133,15 @@ public class SettingsTest implements LumenSettings.Host {
         draw();
         assertEquals(6, ((Menu.Page) Robo.call(menu, "top")).rows.size());
         menu.side(1);
-        assertEquals("fireworks", prefs.getString(Prefs.THEME, ""));
+        assertEquals(Themes.all().get(1 % Themes.all().size()).id(), prefs.getString(Prefs.THEME, ""));
+        menu.side(-1);
+        assertEquals("space", prefs.getString(Prefs.THEME, ""));
         menu.move(1);
 
         menu.activate();
         Menu.Page backdrop = Robo.call(menu, "top");
         assertEquals("Backdrop", backdrop.title);
-        assertEquals(4 + SpaceTheme.FIREWORKS.options().size(), backdrop.rows.size());
+        assertEquals(4 + SpaceTheme.SPACE.options().size(), backdrop.rows.size());
         menu.side(1);
         assertEquals(1, prefs.getInt(Prefs.PACE, 0));
         assertEquals("apply", log.get(1));

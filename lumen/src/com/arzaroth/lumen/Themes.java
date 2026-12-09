@@ -13,7 +13,8 @@ import java.util.List;
  * pushed there with adb), which never go through the APK.
  */
 final class Themes {
-    private static final List<Theme> BUILT_IN = Collections.unmodifiableList(java.util.Arrays.asList(SpaceTheme.SPACE, SpaceTheme.FIREWORKS, DrawnVolcano.THEME));
+    /** This fork offers Space, then its packs (Napoleon, and the wedding photo on the TV); Fireworks and the volcanoes stay out of the list. */
+    private static final List<Theme> BUILT_IN = Collections.singletonList(SpaceTheme.SPACE);
     private static volatile List<Theme> all = BUILT_IN;
     private static boolean discovered;
 

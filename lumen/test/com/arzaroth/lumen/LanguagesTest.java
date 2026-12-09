@@ -75,7 +75,7 @@ public class LanguagesTest implements LumenSettings.Host {
         assertEquals("Feux d'artifice", SpaceTheme.FIREWORKS.name(c));
         assertEquals("Volcan (dessiné)", DrawnVolcano.THEME.name(c));
         Themes.discover(c);
-        assertEquals("Volcan", Themes.byId("volcano").name(c));
+        assertEquals("Napoléon", Themes.byId("napoleon").name(c));
     }
 
     @Test

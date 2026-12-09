@@ -24,12 +24,14 @@ public class ThemesTest {
     }
 
     @Test
-    public void theVolcanoPackIsFoundInTheAssetsOnce() {
+    public void theNapoleonPackIsFoundInTheAssetsOnce() {
         Themes.discover(Robo.context());
-        Theme volcano = Themes.byId("volcano");
-        assertEquals("Volcano", volcano.name(Robo.context()));
-        assertTrue(volcano instanceof PackTheme);
-        assertTrue(volcano.backdrop(Robo.context(), 0.5f) instanceof PictureBackdrop);
+        Theme napoleon = Themes.byId("napoleon");
+        assertEquals("Napoleon", napoleon.name(Robo.context()));
+        assertTrue(napoleon instanceof PackTheme);
+        assertTrue(napoleon.backdrop(Robo.context(), 0.5f) instanceof PictureBackdrop);
+        assertEquals("space", Themes.byId("fireworks").id());
+        assertEquals("space", Themes.byId("volcano").id());
         int count = Themes.all().size();
         Themes.discover(Robo.context());
         assertEquals(count, Themes.all().size());
@@ -53,7 +55,7 @@ public class ThemesTest {
         Theme t = Themes.byId("stored-lava");
         assertTrue(t instanceof PackTheme);
         assertEquals("Lava", t.name(c));
-        assertTrue(Themes.byId("volcano") instanceof PackTheme);
+        assertTrue(Themes.byId("napoleon") instanceof PackTheme);
         assertEquals(0, Themes.stored(null).length);
         assertEquals(0, Themes.stored(new java.io.File(c.getCacheDir(), "nothing here")).length);
     }

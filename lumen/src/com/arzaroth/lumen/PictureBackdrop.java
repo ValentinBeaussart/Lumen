@@ -66,7 +66,7 @@ final class PictureBackdrop implements Backdrop {
 
     private static final float FAR = 0.012f, FAR_Y = 0.012f;
     private static final int SPARKS = 400, SPRITE = 32, MAX_STARS = 400, PULSES = 400, TORCHES = 64, METEORS = 3;
-    private static final int QUADS = SPARKS + MAX_STARS + PULSES + 2 * TORCHES + METEORS;
+    private static final int QUADS = SPARKS + MAX_STARS + PULSES + 2 * TORCHES + METEORS, HEARTS = 32, HEART = 64;
     /** How long one take of the smoke leads, rising and growing from its origin, and how long the next takes to fade in over it, in seconds. */
     private static final float SMOKE_T = 14f, SMOKE_OVERLAP = 3f;
 
@@ -78,6 +78,14 @@ final class PictureBackdrop implements Backdrop {
     private final float[] mx = new float[METEORS], my = new float[METEORS], mvx = new float[METEORS], mvy = new float[METEORS];
     private final float[] mage = new float[METEORS], mlife = new float[METEORS];
     private float nextMeteor = 4f;
+    private final Pack.Layer heartLayer;
+    private final Quads heartQuads;
+    private final Paint heartPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+    private final float[] hx = new float[HEARTS], hy = new float[HEARTS], hage = new float[HEARTS], hlife = new float[HEARTS], hsize = new float[HEARTS];
+    private final int[] hcolor = new int[HEARTS];
+    private final float[] hverts = new float[HEARTS * 8], htexs = new float[HEARTS * 8];
+    private final int[] hcolors = new int[HEARTS * 4];
+    private float nextHeart = 1f;
     private final Random rnd = new Random();
     private final float[] px = new float[SPARKS], py = new float[SPARKS], vx = new float[SPARKS], vy = new float[SPARKS];
     private final float[] age = new float[SPARKS], life = new float[SPARKS], size = new float[SPARKS];
@@ -107,6 +115,17 @@ final class PictureBackdrop implements Backdrop {
         sparkLayer = layer("sparks");
         torchLayer = layer("torches");
         meteorLayer = layer("meteors");
+        heartLayer = layer("hearts");
+        Bitmap heart = heartSprite();
+        heartQuads = new Quads(heart);
+        heartPaint.setShader(new BitmapShader(heart, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        for (int q = 0; q < HEARTS; q++) {
+            int t = q * 8;
+            htexs[t + 2] = HEART;
+            htexs[t + 4] = HEART;
+            htexs[t + 5] = HEART;
+            htexs[t + 7] = HEART;
+        }
         float[][] from = sparkLayer != null ? sparkLayer.points("from") : null;
         java.util.List<float[]> sources = new java.util.ArrayList<>();
         for (float[] f : from != null ? from : new float[0][]) if (f.length >= 2) sources.add(f);
@@ -136,6 +155,24 @@ final class PictureBackdrop implements Backdrop {
             indices[i + 4] = (short) (v + 2);
             indices[i + 5] = (short) (v + 3);
         }
+    }
+
+    /** A white heart filling a HEART-pixel square, tinted per quad. */
+    private static Bitmap heartSprite() {
+        Bitmap b = Bitmap.createBitmap(HEART, HEART, Bitmap.Config.ARGB_8888);
+        android.graphics.Path heart = new android.graphics.Path();
+        heart.moveTo(32f, 58f);
+        heart.cubicTo(10f, 42f, 2f, 30f, 4f, 19f);
+        heart.cubicTo(6f, 8f, 16f, 3f, 24f, 5f);
+        heart.cubicTo(28f, 6f, 31f, 9f, 32f, 13f);
+        heart.cubicTo(33f, 9f, 36f, 6f, 40f, 5f);
+        heart.cubicTo(48f, 3f, 58f, 8f, 60f, 19f);
+        heart.cubicTo(62f, 30f, 54f, 42f, 32f, 58f);
+        heart.close();
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFFFFFFF);
+        new Canvas(b).drawPath(heart, p);
+        return b;
     }
 
     private Pack.Layer layer(String type) {
@@ -397,6 +434,23 @@ final class PictureBackdrop implements Backdrop {
         size[i] = (sz[0] + rnd.nextFloat() * (sz[1] - sz[0])) * s * 1.5f;
     }
 
+    /** A heart popping up somewhere in the layer's `area` (fractions of the screen), in a free slot. */
+    private void heart() {
+        int i = 0;
+        while (i < HEARTS && hage[i] < hlife[i]) i++;
+        if (i == HEARTS) return;
+        float[][] area = heartLayer.points("area");
+        float[] a = area != null && area[0].length >= 4 ? area[0] : new float[] {0f, 0f, 1f, 1f};
+        float[] size = heartLayer.pair("size", 14f, 30f), span = heartLayer.pair("life", 1.8f, 3.2f);
+        int[] palette = heartLayer.colors("colors", 0xFFFF5A8A);
+        hx[i] = width * (a[0] + rnd.nextFloat() * (a[2] - a[0]));
+        hy[i] = height * (a[1] + rnd.nextFloat() * (a[3] - a[1]));
+        hsize[i] = (size[0] + rnd.nextFloat() * (size[1] - size[0])) * s * 1.5f;
+        hlife[i] = span[0] + rnd.nextFloat() * (span[1] - span[0]);
+        hage[i] = 0f;
+        hcolor[i] = palette[rnd.nextInt(palette.length)];
+    }
+
     /** A shooting star across the sky, in a free slot: high on the screen, falling left or right. */
     private void meteor() {
         int i = 0;
@@ -418,6 +472,8 @@ final class PictureBackdrop implements Backdrop {
         if (introT >= 0f || !still || warp > 0f || flash > 0f || precipitation.moving() || clouds != cloudsTarget
                 || par != parTarget || parY != parYTarget) return true;
         for (int i = 0; i < SPARKS; i++) if (age[i] < life[i]) return true;
+        for (int i = 0; i < HEARTS; i++) if (hage[i] < hlife[i]) return true;
+        for (int i = 0; i < METEORS; i++) if (mage[i] < mlife[i]) return true;
         return false;
     }
 
@@ -456,6 +512,19 @@ final class PictureBackdrop implements Backdrop {
                 nextMeteor = every[0] + rnd.nextFloat() * (every[1] - every[0]);
                 meteor();
             }
+        }
+        if (heartLayer != null && !still && introT < 0f) {
+            nextHeart -= dt;
+            while (nextHeart <= 0f) {
+                nextHeart += 1f / Math.max(0.05f, heartLayer.num("rate", 1.2f));
+                heart();
+            }
+        }
+        float rise = heartLayer != null ? heartLayer.num("rise", 0.03f) * height : 0f;
+        for (int i = 0; i < HEARTS; i++) {
+            if (hage[i] >= hlife[i]) continue;
+            hage[i] += dt;
+            hy[i] -= rise * dt;
         }
         for (int i = 0; i < METEORS; i++) {
             if (mage[i] >= mlife[i]) continue;
@@ -546,6 +615,7 @@ final class PictureBackdrop implements Backdrop {
             colors[o + 3] = 0;
         }
         if (q > 0) dotQuads.draw(c, q, verts, texs, colors, indices, dot);
+        drawHearts(c, ox, oy, fade);
         precipitation.draw(c, shown);
     }
 
@@ -624,6 +694,34 @@ final class PictureBackdrop implements Backdrop {
             }
         }
         return q;
+    }
+
+    /**
+     * The hearts: each pops up past its size and settles in its first quarter second, sways as it
+     * rises, and fades over the last third of its life.
+     */
+    private void drawHearts(Canvas c, float ox, float oy, float fade) {
+        if (heartLayer == null) return;
+        int q = 0;
+        for (int i = 0; i < HEARTS; i++) {
+            if (hage[i] >= hlife[i]) continue;
+            float t = hage[i], u = t / hlife[i];
+            float pop = t < 0.25f ? (float) Math.sin(t / 0.25f * Math.PI * 0.75f) / (float) Math.sin(Math.PI * 0.75f) : 1f;
+            float h = hsize[i] * pop, x = hx[i] + ox + (float) Math.sin(t * 2.2f + i) * 6f * s, y = hy[i] + oy;
+            int o = q * 8;
+            hverts[o] = x - h;
+            hverts[o + 1] = y - h;
+            hverts[o + 2] = x + h;
+            hverts[o + 3] = y - h;
+            hverts[o + 4] = x + h;
+            hverts[o + 5] = y + h;
+            hverts[o + 6] = x - h;
+            hverts[o + 7] = y + h;
+            int col = Apps.withAlpha(hcolor[i], Math.round(235 * Math.min(1f, (1f - u) * 3f) * fade));
+            for (int v = 0; v < 4; v++) hcolors[q * 4 + v] = col;
+            q++;
+        }
+        heartQuads.draw(c, q, hverts, htexs, hcolors, indices, heartPaint);
     }
 
     /** The coordinate `vs` reaches at distance `d` along a path whose points are at distances `at`. */

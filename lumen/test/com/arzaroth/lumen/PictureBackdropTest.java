@@ -217,4 +217,26 @@ public class PictureBackdropTest {
         run(plain, 0.5f);
         assertEquals(0, ((float[][]) Robo.get(Robo.get(plain, "scene"), "torchX")).length);
     }
+
+    @Test
+    public void heartsPopUpRiseAndFade() throws Exception {
+        PictureBackdrop b = ready("{\"id\":\"h\",\"image\":\"p.png\",\"layers\":[{\"type\":\"hearts\",\"rate\":200,"
+                + "\"area\":[0.1,0.1,0.9,0.9],\"size\":[10,20],\"life\":[0.6,1.0],\"colors\":[\"#FF5A8A\",\"#FFFFFF\"]}]}");
+        int most = 0;
+        for (int i = 0; i < 60; i++) {
+            b.update(1 / 30f);
+            b.drawBack(canvas);
+            float[] age = Robo.get(b, "hage"), life = Robo.get(b, "hlife");
+            int n = 0;
+            for (int h = 0; h < age.length; h++) if (age[h] < life[h]) n++;
+            most = Math.max(most, n);
+        }
+        assertEquals(32, most);
+        b.setStill(true);
+        assertTrue(b.moving());
+        run(b, 1.5f);
+        assertFalse(b.moving());
+        PictureBackdrop anywhere = ready("{\"id\":\"a\",\"image\":\"p.png\",\"layers\":[{\"type\":\"hearts\",\"area\":[1,2]}]}");
+        run(anywhere, 2f);
+    }
 }

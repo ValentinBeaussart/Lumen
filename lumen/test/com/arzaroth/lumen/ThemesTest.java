@@ -25,14 +25,36 @@ public class ThemesTest {
 
     @Test
     public void theVolcanoPackIsFoundInTheAssetsOnce() {
-        Themes.discover(Robo.context().getAssets());
+        Themes.discover(Robo.context());
         Theme volcano = Themes.byId("volcano");
         assertEquals("Volcano", volcano.name(Robo.context()));
         assertTrue(volcano instanceof PackTheme);
         assertTrue(volcano.backdrop(Robo.context(), 0.5f) instanceof PictureBackdrop);
         int count = Themes.all().size();
-        Themes.discover(Robo.context().getAssets());
+        Themes.discover(Robo.context());
         assertEquals(count, Themes.all().size());
         assertEquals("space", Themes.all().get(0).id());
+    }
+
+    @Test
+    public void packsInTheAppsStorageAreFoundToo() throws Exception {
+        android.content.Context c = Robo.context();
+        java.io.File themes = new java.io.File(c.getExternalFilesDir(null), "themes");
+        java.io.File lava = new java.io.File(themes, "lava"), broken = new java.io.File(themes, "broken");
+        assertTrue(lava.mkdirs() && broken.mkdirs());
+        java.nio.file.Files.write(new java.io.File(lava, "theme.json").toPath(),
+                "{\"id\":\"stored-lava\",\"name\":\"Lava\",\"names\":{\"fr\":\"Lave\"},\"image\":\"lava.png\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.nio.file.Files.write(new java.io.File(broken, "theme.json").toPath(), "not json".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertTrue(new java.io.File(themes, "not a folder").createNewFile());
+        java.lang.reflect.Field discovered = Themes.class.getDeclaredField("discovered");
+        discovered.setAccessible(true);
+        discovered.setBoolean(null, false);
+        Themes.discover(c);
+        Theme t = Themes.byId("stored-lava");
+        assertTrue(t instanceof PackTheme);
+        assertEquals("Lava", t.name(c));
+        assertTrue(Themes.byId("volcano") instanceof PackTheme);
+        assertEquals(0, Themes.stored(null).length);
+        assertEquals(0, Themes.stored(new java.io.File(c.getCacheDir(), "nothing here")).length);
     }
 }

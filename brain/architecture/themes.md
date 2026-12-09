@@ -94,6 +94,10 @@ layers bring it to life.
   screen, crossing it at `speed` (of the screen's width per second, a range) and `angle` degrees
   below the horizontal (a range), left or right, with a tail `length` (of the screen's width) and
   `size`. At most three at once.
+- `hearts`: hearts popping up at `rate` per second anywhere in `area` (`[x0, y0, x1, y1]`, fractions
+  of the screen, all of it by default): each grows past its `size` and settles in a quarter second,
+  sways as it rises at `rise` (of the screen's height per second) and fades over the last third of
+  its `life`, in one of `colors`. A white heart sprite of its own, tinted per quad; at most 32.
 - `palette` and every layer are optional; a missing colour falls back to Space's.
 
 Packs ship inside the APK (`assets/themes/<folder>`), or sit in the app's own storage,

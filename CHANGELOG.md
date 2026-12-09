@@ -6,6 +6,12 @@ All notable changes to Lumen are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1.5] - 2026-12-09
+
+### Added
+
+- Theme packs: a `hearts` layer, hearts that pop up anywhere on the screen, rise and fade. Notre mariage wears it, on a new photo.
+
 ## [1.8.1.4] - 2026-12-09
 
 ### Changed

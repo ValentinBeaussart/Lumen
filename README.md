@@ -5,7 +5,8 @@
 > the VA logo instead of the greeting of the hour, TF1+, Netflix, Prime Video, Nightglass and YouTube
 > on the dock, the YouTube button on TF1+ and the remote buttons everywhere. It updates from this
 > fork's releases, signed with its own key; versions are the upstream version plus a build number
-> (`1.8.1.1`).
+> (`1.8.1.2`). It adds a Napoleon theme, and reads theme packs from its own storage on the TV, so
+> a private photo can be a theme without being published.
 
 An Apple TV 4K style home screen for Android TV / Google TV, with the scripts that debloat the TV
 and swap Lumen in as Home, everything reversible. Built on a local Android TV 14 emulator, then run on a real

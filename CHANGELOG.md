@@ -6,6 +6,13 @@ All notable changes to Lumen are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1.2] - 2026-12-09
+
+### Added
+
+- Lumen settings › Theme › Napoléon: Napoleon on a hill over his army's bivouac under the stars, the fires flickering and embers rising.
+- Theme packs from Lumen's own storage (`Android/data/com.arzaroth.lumen/files/themes`), pushed with adb: a private photo becomes a theme without going through the APK or GitHub.
+
 ## [1.8.1.1] - 2026-12-09
 
 The first build of Valentin's fork, on top of 1.8.1 and the French translation below.

@@ -39,6 +39,7 @@ kept by id (`theme` in the preferences).
 | Fireworks | built in | `Cosmos`, with the fireworks choreography | as Space | `Palette.SPACE` |
 | Volcano (drawn) | painted pack (`DrawnVolcano`) | `PictureBackdrop`, picture by `VolcanoPainter` | none | embers |
 | Volcano | pack (`assets/themes/volcano`) | `PictureBackdrop` | none | embers |
+| Napoleon | pack (`assets/themes/napoleon`), this fork | `PictureBackdrop` | none | golden embers |
 
 Space and Fireworks are one class, `SpaceTheme`, in two instances. Space's options keep their old
 preference keys; `Cosmos.setOption` maps them, and finds the real sky itself (where home is through
@@ -83,7 +84,19 @@ layers bring it to life.
   through `colors`; `rate` per second, scaled by each app's vigour. Eruptions throw a burst.
 - `palette` and every layer are optional; a missing colour falls back to Space's.
 
-Packs ship inside the APK for now; the next step is loading them from files, then the store.
+Packs ship inside the APK (`assets/themes/<folder>`), or sit in the app's own storage,
+`Android/data/com.arzaroth.lumen/files/themes/<folder>`, where `Themes.discover` finds them after the
+APK's (`Themes.stored`). A stored pack never goes through the APK or the repository, which suits a
+private photo. Push one with adb, one file at a time (pushing the folder fails on Android 14):
+
+```sh
+adb shell mkdir -p /sdcard/Android/data/com.arzaroth.lumen/files/themes/<folder>
+adb push theme.json <picture> /sdcard/Android/data/com.arzaroth.lumen/files/themes/<folder>/
+adb shell am force-stop com.arzaroth.lumen   # Lumen looks again at its next start
+```
+
+Keep a stored picture near the screen's size (about 2048 x 1152): it is decoded whole and read pixel
+by pixel for the glow and the stars.
 
 ### Painted packs
 
@@ -112,8 +125,8 @@ costs what the photographic one does (11.9 ms of GPU median against 11.8).
 2. Every other surface themed through `Palette`. (Done.)
 3. Each theme its own settings and choreography; nothing theme-specific left in `Backdrop` or in
    Lumen settings. (Done.)
-4. Packs: a picture and a JSON file on `PictureBackdrop`. (Done, shipped in the assets.) Next:
-   loading them from storage, more layer types (drifting mist, moving clouds).
+4. Packs: a picture and a JSON file on `PictureBackdrop`. (Done, shipped in the assets or read from
+   the app's storage.) Next: more layer types (drifting mist, moving clouds).
 5. Code plugins: a theme from a separate APK, behind an explicit switch, since its code runs inside
    Home. Then a theme store.
 

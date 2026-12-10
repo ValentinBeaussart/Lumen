@@ -11,6 +11,16 @@ twice in a row; switching apps tears the logo down with a quick exit and brings 
 - Holds: shimmer, pulse, ripple, meteor storm, flag, spin (fireworks style: firework show).
 - Exits: detonate, vortex (supernova), dust, melt, glitch, hyperspace, zoom, shatter (fireworks
   style: launch).
+- The romance style (a pack's `"logo": "romance"`, Notre mariage) keeps the gentler kinds (no glitch
+  or hyperspace, no rockets) and plays its own ones more often:
+  - Entrance, wedding rings: the cells ride two golden interlaced rings turning opposite ways, then
+    glide off to their places, taking back their own colours.
+  - Hold, heartbeat: the logo beats twice a beat (lub-dub); each beat it blushes rose, a rosy light
+    and a heart-shaped wave of sparks spread from it, and two little hearts float up.
+  - Hold, petals: rose petals tumble down past the logo; some land on a cell, rest there riding the
+    logo, and are blown away when their rest ends or the logo leaves.
+  - Exit, the big heart: the cells gather into a big rose heart (a third on its outline), it beats
+    once, then bursts into little hearts.
 - Settings: Animations (lively, calm, off) and Logo (3D voxels or flat). Calm uses a gentler subset.
   A TV too slow for lit cubes falls back to flat squares on its own (`adapt` in `Stage`),
   and stays flat on later starts until Lumen is updated.

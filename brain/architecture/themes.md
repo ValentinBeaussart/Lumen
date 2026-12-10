@@ -6,9 +6,11 @@ kept by id (`theme` in the preferences).
 
 ## The interfaces
 
-- `Theme`: an id, a name in the TV's language (`name(context)`), `backdrop(context, scale)`, and three defaults: `palette()` (Space's),
-  `choreography()` (`Stage.COSMOS`, meteors and starbursts, or `Stage.FIREWORKS`, rockets and
-  shells, which picks the logo's holds and exits) and `options()` (none).
+- `Theme`: an id, a name in the TV's language (`name(context)`), `backdrop(context, scale)`, and four defaults: `palette()` (Space's),
+  `choreography()` (`Stage.COSMOS`, meteors and starbursts, `Stage.FIREWORKS`, rockets and
+  shells, or `Stage.ROMANCE`, rings, heartbeats, petals and a big heart, which picks the logo's
+  entrances, holds and exits), `options()` (none) and `clockSpots()` (where the screensaver may put
+  its clock; null, anywhere around the middle).
 - `Option`: one of a theme's own settings, a row of choices kept as an int under its own key; its
   label and values are string resources, so they are translated
   ([../features/languages.md](../features/languages.md)).
@@ -63,6 +65,8 @@ layers bring it to life.
   "name": "Volcano",
   "names": {"fr": "Volcan"},
   "image": "night.jpg",
+  "logo": "cosmos",
+  "dream": {"clock": [[0.8, 0.2], [0.8, 0.78]]},
   "anchor": {"image": [0.296, 0.693], "screen": [0.30, 0.52]},
   "palette": {"hot": "#FFF1C2", "warm": "#FF9A3C", "dust": ["#FFE6C0", "#FF8A3D"],
               "motes": ["#FFF1C2", "#FF8A3D"], "glow": "#FF7A2A", "scrim": "#0C0504", "calm": "#FFB27A"},
@@ -78,6 +82,11 @@ layers bring it to life.
 
 - `name` is shown in Lumen settings; `names` gives it in other languages, by language code, and a
   language it does not list falls back to `name`.
+- `logo` picks the logo's choreography over the pack: `cosmos` (the default), `fireworks` or
+  `romance` ([../features/logo.md](../features/logo.md)).
+- `dream.clock` lists where the screensaver may put its clock (`[x, y]`, fractions of the screen),
+  one picked at random each minute; without it, a pack's clock goes to the four corners
+  (`PackTheme.CORNERS`), off the picture's subject ([../features/screensaver.md](../features/screensaver.md)).
 - Positions are fractions of the picture's width and height (`anchor.image`, `from`) or of the
   screen's (`anchor.screen`). Speeds and gravity are fractions of the picture's height per second.
 - `glow`: whatever burns in the picture (warm, bright pixels, found automatically) flickers; `depth`

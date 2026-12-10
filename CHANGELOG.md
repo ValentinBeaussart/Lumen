@@ -6,6 +6,13 @@ All notable changes to Lumen are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1.6] - 2026-12-10
+
+### Added
+
+- A romance style for the logo, which a theme pack picks with `"logo": "romance"` (Notre mariage wears it): the logo arrives on two golden wedding rings, beats like a heart, catches falling rose petals, and leaves as a big heart that bursts into little hearts.
+- The screensaver shows the theme behind its clock: the Space sky, or a pack's picture, alive and slowly drifting and zooming. Over a picture the clock moves between the corners, or the spots the pack gives in `dream.clock`.
+
 ## [1.8.1.5] - 2026-12-09
 
 ### Added

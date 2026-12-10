@@ -262,6 +262,31 @@ public class StageTest {
     }
 
     @Test
+    public void aMosaicBuiltForTheLastThemeIsBuiltAgainForTheNewOne() throws Exception {
+        Stage s = stage();
+        s.setRunning(true);
+        AppEntry app = logo("org.example.late", 0xFF43A047);
+        java.lang.reflect.Method build = Stage.class.getDeclaredMethod("build", android.content.Context.class, AppEntry.class, int.class, int.class,
+                Backdrop.class, Palette.class, int.class);
+        build.setAccessible(true);
+        Object stale = build.invoke(null, s.getContext(), app, 266, 150, Robo.get(s, "backdrop"), Palette.SPACE, (int) Robo.get(s, "era"));
+        s.setTheme(romance());
+        // The space build lands in the cache after the theme change cleared it.
+        Field cache = Stage.class.getDeclaredField("mosaics");
+        cache.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.Map<Bitmap, Object> mosaics = (java.util.Map<Bitmap, Object>) cache.get(null);
+        synchronized (mosaics) {
+            mosaics.put(app.banner, stale);
+        }
+        s.setScene(app, false);
+        settle(s);
+        run(s, 0.5f);
+        assertTrue(Robo.get(Robo.get(s, "backdrop"), "look") instanceof PictureBackdrop.Look);
+        s.setTheme(SpaceTheme.SPACE);
+    }
+
+    @Test
     public void romancePicksFromItsOwnChoreographiesAndLaunchesNoRockets() {
         Stage s = romantic(logo("org.example.vows", 0xFF8E24AA));
         java.util.Set<Integer> holds = new java.util.HashSet<>();

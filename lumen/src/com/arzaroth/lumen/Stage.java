@@ -96,9 +96,11 @@ final class Stage extends View {
         final float bottom;
         final int cols, rows;
         final Backdrop.Look look;
+        /** The theme it was built under: its look belongs to that theme's backdrop. */
+        final int era;
 
         Mosaic(int count, int cols, int rows, float[] gx, float[] gy, byte[] bucket, int[] palette, int[] sparks, float bottom,
-               Backdrop.Look look) {
+               Backdrop.Look look, int era) {
             this.count = count;
             this.cols = cols;
             this.rows = rows;
@@ -109,6 +111,7 @@ final class Stage extends View {
             this.sparks = sparks;
             this.bottom = bottom;
             this.look = look;
+            this.era = era;
         }
     }
 
@@ -122,6 +125,8 @@ final class Stage extends View {
     private int screenW, screenH;
     private int style = COSMOS;
     private int generation;
+    /** Counts the themes worn: a mosaic of another era carries another backdrop's look and is built again. */
+    private int era;
     private AppEntry shownApp;
 
     // The logo's cells. Targets (gx, gy) are normalised to the logo box; pa is opacity, pw a white
@@ -377,6 +382,7 @@ final class Stage extends View {
     void setTheme(Theme next) {
         if (next.id().equals(theme.id())) return;
         theme = next;
+        era++;
         style = next.choreography();
         backdrop = next.backdrop(getContext(), s);
         if (laidOut) backdrop.layout(logo, screenW, screenH);
@@ -464,6 +470,7 @@ final class Stage extends View {
         final int gen = ++generation;
         final int artW = Math.max(COLS, Math.round(logo.width())), artH = Math.max(ROWS, Math.round(logo.height()));
         final Backdrop into = backdrop;
+        final int madeIn = era;
         final Palette light = theme.palette();
         builder.removeCallbacksAndMessages(null);
         builder.post(() -> {
@@ -471,8 +478,9 @@ final class Stage extends View {
             synchronized (mosaics) {
                 m = mosaics.get(app.banner);
             }
-            if (m == null) {
-                m = build(getContext(), app, artW, artH, into, light);
+            // A build still running when the theme changed can land in the cache after it was cleared.
+            if (m == null || m.era != madeIn) {
+                m = build(getContext(), app, artW, artH, into, light, madeIn);
                 synchronized (mosaics) {
                     mosaics.put(app.banner, m);
                 }
@@ -492,7 +500,7 @@ final class Stage extends View {
      * crisp instead of averaging away into the background. Small logos get the finest grid that
      * fits under CAP; big full-bleed banners fall back to coarser ones.
      */
-    private static Mosaic build(Context context, AppEntry app, int artW, int artH, Backdrop backdrop, Palette light) {
+    private static Mosaic build(Context context, AppEntry app, int artW, int artH, Backdrop backdrop, Palette light, int era) {
         Bitmap art = Apps.banner(context, app.component, artW, artH);
         Bitmap src = art != null ? art : app.banner;
         int w = src.getWidth(), h = src.getHeight();
@@ -627,7 +635,7 @@ final class Stage extends View {
         int[] sparks = sparkPalette(centroid, app.accent, light);
         Random random = new Random(app.key().hashCode() * 31L + 7);
         return new Mosaic(Math.min(kept, CAP), cols, rows, gxs, gys, bucket, centroid, sparks, bottom,
-                backdrop.look(sparks, app.accent, random));
+                backdrop.look(sparks, app.accent, random), era);
     }
 
     private static long dist2(int a, int b) {

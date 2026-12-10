@@ -101,9 +101,13 @@ final class Pack {
     final List<Layer> layers;
     final Files files;
     final Painter painter;
+    /** How the logo plays over it: `cosmos` (the default), `fireworks` or `romance`. */
+    final String logo;
+    /** Where the screensaver may put its clock (fractions of the screen), or null for the corners. */
+    final float[][] clock;
 
     private Pack(String id, String name, java.util.Map<String, String> names, String image, float[] from, float[] to, Palette palette, List<Layer> layers,
-            Files files, Painter painter) {
+            Files files, Painter painter, String logo, float[][] clock) {
         this.id = id;
         this.name = name;
         this.names = names;
@@ -114,6 +118,8 @@ final class Pack {
         this.layers = layers;
         this.files = files;
         this.painter = painter;
+        this.logo = logo;
+        this.clock = clock;
     }
 
     /** Reads `theme.json` from `files`. */
@@ -157,8 +163,10 @@ final class Pack {
             String language = it.next();
             names.put(language, n.getString(language));
         }
+        JSONObject dream = o.optJSONObject("dream");
+        float[][] clock = dream != null ? new Layer("dream", dream).points("clock") : null;
         return new Pack(o.getString("id"), o.optString("name", o.getString("id")), Collections.unmodifiableMap(names), o.getString("image"), from, to,
-                palette(o.optJSONObject("palette")), Collections.unmodifiableList(layers), files, painter);
+                palette(o.optJSONObject("palette")), Collections.unmodifiableList(layers), files, painter, o.optString("logo", "cosmos"), clock);
     }
 
     /** The pack's name in `locale`'s language, or `name` when the pack does not give one. */

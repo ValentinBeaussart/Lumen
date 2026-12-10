@@ -183,4 +183,78 @@ public class ServicesTest {
         Robo.idle(100);
         assertFalse(view.isAttachedToWindow());
     }
+
+    @Test
+    public void overAPictureTheDreamDriftsAndKeepsItsClockAtTheThemesSpots() throws Exception {
+        long[] now = {1_793_000_000_000L};
+        Wall.clock = () -> now[0];
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        java.io.File dir = new java.io.File(activity.getExternalFilesDir(null), "themes/dreamy");
+        assertTrue(dir.mkdirs());
+        java.nio.file.Files.write(new java.io.File(dir, "theme.json").toPath(), ("{\"id\":\"dreamy\",\"image\":\"dreamy.png\","
+                + "\"layers\":[{\"type\":\"hearts\",\"rate\":50}],\"dream\":{\"clock\":[[0.8,0.2],[0.8,0.8]]}}")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        android.graphics.Bitmap picture = android.graphics.Bitmap.createBitmap(64, 36, android.graphics.Bitmap.Config.ARGB_8888);
+        picture.eraseColor(0xFF6080C0);
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(dir, "dreamy.png"))) {
+            picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+        }
+        java.lang.reflect.Field discovered = Themes.class.getDeclaredField("discovered"), all = Themes.class.getDeclaredField("all");
+        discovered.setAccessible(true);
+        all.setAccessible(true);
+        Object themes = all.get(null);
+        boolean wasDiscovered = discovered.getBoolean(null);
+        android.content.SharedPreferences prefs = activity.getSharedPreferences("lumen", Context.MODE_PRIVATE);
+        try {
+            discovered.setBoolean(null, false);
+            prefs.edit().putString(Prefs.THEME, "dreamy").commit();
+            Class<?> face = Class.forName("com.arzaroth.lumen.LumenDream$ClockFace");
+            View view = (View) face.getDeclaredConstructor(Context.class).newInstance(activity);
+            activity.setContentView(view);
+            Robo.idle(2000);
+            View scenery = Robo.get(view, "scenery");
+            assertTrue((boolean) Robo.get(scenery, "picture"));
+            Object backdrop = Robo.get(scenery, "backdrop");
+            for (int i = 0; i < 300 && Robo.get(backdrop, "scene") == null; i++) Thread.sleep(10);
+            assertNotNull(Robo.get(backdrop, "scene"));
+            android.graphics.Canvas canvas = Robo.canvas(480, 270);
+            for (int i = 0; i < 60; i++) {
+                Robo.idle(33);
+                scenery.draw(canvas);
+            }
+            assertTrue((float) Robo.get(scenery, "t") > 1.5f);
+            View holder = Robo.get(view, "holder");
+            for (int minute = 0; minute < 3; minute++) {
+                assertTrue(holder.getTranslationX() + holder.getWidth() / 2f > view.getWidth() * 0.6f);
+                now[0] += 61_000;
+                Robo.idle(61_000);
+                Robo.idle(3000);
+            }
+            ((android.view.ViewGroup) view.getParent()).removeView(view);
+            Robo.idle(100);
+            assertFalse((boolean) Robo.get(scenery, "running"));
+        } finally {
+            prefs.edit().remove(Prefs.THEME).commit();
+            all.set(null, themes);
+            discovered.setBoolean(null, wasDiscovered);
+        }
+    }
+
+    @Test
+    public void overTheSpaceSkyTheDreamDrawsTheSkyAndTheClockWandersTheMiddle() throws Exception {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        Class<?> face = Class.forName("com.arzaroth.lumen.LumenDream$ClockFace");
+        View view = (View) face.getDeclaredConstructor(Context.class).newInstance(activity);
+        activity.setContentView(view);
+        Robo.idle(2000);
+        View scenery = Robo.get(view, "scenery");
+        assertFalse((boolean) Robo.get(scenery, "picture"));
+        assertNull(Robo.get(view, "spots"));
+        android.graphics.Canvas canvas = Robo.canvas(480, 270);
+        for (int i = 0; i < 10; i++) {
+            Robo.idle(33);
+            scenery.draw(canvas);
+        }
+        assertTrue((float) Robo.get(scenery, "t") > 0.2f);
+    }
 }

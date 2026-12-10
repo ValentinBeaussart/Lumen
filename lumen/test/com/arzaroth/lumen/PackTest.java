@@ -75,4 +75,17 @@ public class PackTest {
         assertSame(p.palette, new PackTheme(p).palette());
         assertTrue(new PackTheme(p).backdrop(Robo.context(), 0.5f) instanceof PictureBackdrop);
     }
+
+    @Test
+    public void aPackChoosesItsLogoStyleAndWhereTheScreensaversClockGoes() throws Exception {
+        PackTheme wedding = new PackTheme(Pack.parse("{\"id\":\"w\",\"image\":\"w.jpg\",\"logo\":\"romance\","
+                + "\"dream\":{\"clock\":[[0.8,0.2],[0.2,0.8]]}}", null));
+        assertEquals(Stage.ROMANCE, wedding.choreography());
+        assertArrayEquals(new float[] {0.8f, 0.2f}, wedding.clockSpots()[0], 0f);
+        assertEquals(Stage.FIREWORKS, new PackTheme(Pack.parse("{\"id\":\"f\",\"image\":\"f.jpg\",\"logo\":\"fireworks\"}", null)).choreography());
+        PackTheme plain = new PackTheme(Pack.parse("{\"id\":\"p\",\"image\":\"p.jpg\",\"dream\":{}}", null));
+        assertEquals(Stage.COSMOS, plain.choreography());
+        assertSame(PackTheme.CORNERS, plain.clockSpots());
+        assertEquals(null, SpaceTheme.SPACE.clockSpots());
+    }
 }

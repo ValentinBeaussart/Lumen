@@ -158,7 +158,7 @@ final class PictureBackdrop implements Backdrop {
     }
 
     /** A white heart filling a HEART-pixel square, tinted per quad. */
-    private static Bitmap heartSprite() {
+    static Bitmap heartSprite() {
         Bitmap b = Bitmap.createBitmap(HEART, HEART, Bitmap.Config.ARGB_8888);
         android.graphics.Path heart = new android.graphics.Path();
         heart.moveTo(32f, 58f);

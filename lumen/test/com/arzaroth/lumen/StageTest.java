@@ -30,7 +30,7 @@ import java.util.Random;
 public class StageTest {
     static final int W = 480, H = 270;
     private static final String[] KINDS = {"ALL_ENTERS", "CALM_ENTERS", "COSMOS_HOLDS", "FIREWORK_HOLDS", "CALM_HOLDS",
-            "COSMOS_EXITS", "FIREWORK_EXITS", "QUICK_EXITS", "CALM_EXITS"};
+            "COSMOS_EXITS", "FIREWORK_EXITS", "QUICK_EXITS", "CALM_EXITS", "ROMANCE_ENTERS", "ROMANCE_HOLDS", "ROMANCE_EXITS"};
     private final HashMap<String, int[]> saved = new HashMap<>();
     private final Canvas canvas = Robo.canvas(W, H);
 
@@ -170,6 +170,114 @@ public class StageTest {
         run(s, 3f);
         force(s, "FIREWORK_EXITS", "exitKind", 5, "startExit", false);
         run(s, 3.5f);
+        s.setTheme(SpaceTheme.SPACE);
+    }
+
+    /** A pack theme whose logo plays the romance style; its picture never loads, which the stage does not mind. */
+    static Theme romance() {
+        try {
+            return new PackTheme(Pack.parse("{\"id\":\"wedding\",\"image\":\"none.jpg\",\"logo\":\"romance\"}", name -> {
+                throw new java.io.IOException(name);
+            }));
+        } catch (org.json.JSONException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** How many hearts (kind 0) or petals (kind 1) are flying, in `state` (or any state when negative). */
+    private static int charms(Stage s, int kind, int state) {
+        float[] age = Robo.get(s, "charmAge"), life = Robo.get(s, "charmLife");
+        byte[] kinds = Robo.get(s, "charmKind"), states = Robo.get(s, "charmState");
+        int n = 0;
+        for (int i = 0; i < age.length; i++) if (age[i] < life[i] && kinds[i] == kind && (state < 0 || states[i] == state)) n++;
+        return n;
+    }
+
+    /** A stage wearing the romance theme from the start, showing `app`. */
+    private Stage romantic(AppEntry app) {
+        Stage s = stage();
+        s.setTheme(romance());
+        s.setRunning(true);
+        s.setScene(app, true);
+        settle(s);
+        run(s, 0.2f);
+        return s;
+    }
+
+    @Test
+    public void romancePlaysRingsAHeartbeatPetalsAndTheBigHeart() {
+        Stage s = romantic(logo("org.example.wedding", 0xFFE91E63));
+        float[] pr = Robo.get(s, "pr");
+        int count = Robo.get(s, "count");
+
+        // The rings: gold while the cells ride them, their own colours once home.
+        force(s, "ROMANCE_ENTERS", "enterKind", 8, "startEnter");
+        run(s, 0.5f);
+        assertTrue(pr[0] > 0.9f);
+        run(s, 1.9f);
+        assertEquals(1, (int) Robo.<Integer>get(s, "phase"));
+        assertEquals(0f, pr[0], 0.05f);
+
+        // The heartbeat: the logo blushes on each beat and little hearts float up from it.
+        force(s, "ROMANCE_HOLDS", "holdKind", 7, "startHold");
+        run(s, 0.3f);
+        assertTrue(pr[0] > 0.2f);
+        assertTrue(charms(s, 0, -1) >= 2);
+
+        // Petals: some land on the logo and rest there; the logo leaving blows them away.
+        force(s, "ROMANCE_HOLDS", "holdKind", 8, "startHold");
+        Robo.set(s, "holdT", 60f);
+        boolean rested = false;
+        for (int k = 0; k < 40 && !rested; k++) {
+            run(s, 0.1f);
+            rested = charms(s, 1, 2) > 0;
+        }
+        assertTrue(rested);
+        run(s, 1f);
+        int petals = charms(s, 1, -1);
+        assertTrue(petals > 10);
+
+        // The big heart: the cells gather into it and blush, it beats, then bursts into little hearts.
+        force(s, "ROMANCE_EXITS", "exitKind", 9, "startExit", false);
+        run(s, 0.2f);
+        assertTrue(charms(s, 1, 3) > 0);
+        assertEquals(0, charms(s, 1, 2));
+        run(s, 1.1f);
+        float[] px = Robo.get(s, "px"), py = Robo.get(s, "py"), fx = Robo.get(s, "fx"), fy = Robo.get(s, "fy");
+        float off = 0f;
+        for (int i = 0; i < count; i++) off += (float) Math.hypot(px[i] - fx[i], py[i] - fy[i]);
+        assertTrue(off / count < 9f);
+        assertTrue(pr[count / 2] > 0.95f);
+        run(s, 0.5f);
+        assertTrue((boolean) Robo.get(s, "burst"));
+        assertTrue(charms(s, 0, -1) >= 20);
+        run(s, 3f);
+
+        // Never more than CHARMS at once; the next has to wait for a free slot.
+        for (int k = 0; k < 120; k++) Robo.call(s, "petal");
+        assertEquals(96, charms(s, 0, -1) + charms(s, 1, -1));
+        s.setTheme(SpaceTheme.SPACE);
+        run(s, 9f);
+        assertEquals(0, charms(s, 1, -1));
+    }
+
+    @Test
+    public void romancePicksFromItsOwnChoreographiesAndLaunchesNoRockets() {
+        Stage s = romantic(logo("org.example.vows", 0xFF8E24AA));
+        java.util.Set<Integer> holds = new java.util.HashSet<>();
+        for (int h : kinds("ROMANCE_HOLDS")) holds.add(h);
+        boolean own = false;
+        for (int k = 0; k < 40; k++) {
+            Robo.call(s, "startHold");
+            int h = Robo.get(s, "holdKind");
+            assertTrue(holds.contains(h));
+            own |= h == 7 || h == 8;
+        }
+        assertTrue(own);
+        force(s, "ROMANCE_HOLDS", "holdKind", 0, "startHold");
+        Robo.set(s, "nextRocket", 0f);
+        run(s, 2f);
+        for (float fuse : Robo.<float[]>get(s, "kFuse")) assertTrue(fuse <= 0f);
         s.setTheme(SpaceTheme.SPACE);
     }
 

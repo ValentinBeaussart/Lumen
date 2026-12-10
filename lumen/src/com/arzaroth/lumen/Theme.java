@@ -25,9 +25,17 @@ interface Theme {
         return Palette.SPACE;
     }
 
-    /** The logo's choreography: Stage.COSMOS (meteors and starbursts) or Stage.FIREWORKS (rockets and shells). */
+    /**
+     * The logo's choreography: Stage.COSMOS (meteors and starbursts), Stage.FIREWORKS (rockets and
+     * shells) or Stage.ROMANCE (rings, heartbeats, petals and a big heart).
+     */
     default int choreography() {
         return Stage.COSMOS;
+    }
+
+    /** Where the screensaver may put its clock (fractions of the screen), or null for anywhere around the middle. */
+    default float[][] clockSpots() {
+        return null;
     }
 
     /** This theme's own settings, after the ones every theme shares; each reaches the backdrop through `Backdrop.setOption`. */

@@ -42,15 +42,16 @@ final class Stage extends View {
     private final Quads glowQuads;
     private final Quads coreQuads = new Quads(null);
     private static final String TAG = "lumen";
-    static final int COSMOS = 0, FIREWORKS = 1;
+    static final int COSMOS = 0, FIREWORKS = 1, ROMANCE = 2;
     static final int LIVELY = 0, CALM = 1, STILL = 2;
     private static final int COLS = 112, ROWS = 63, CAP = 4000, K = 8;
     private static final int[][] GRIDS = {{176, 99}, {144, 81}, {COLS, ROWS}};
     private static final float COVER = 0.35f;
     private static final int ENTER = 0, HOLD = 1, EXIT = 2;
-    private static final int E_CONVERGE = 0, E_RAIN = 1, E_PRINT = 2, E_WARP = 3, E_SPIRAL = 4, E_DEPTH = 5, E_SWEEP = 6, E_TILE = 7;
-    private static final int H_SHIMMER = 0, H_PULSE = 1, H_RIPPLE = 2, H_SHOW = 3, H_STORM = 4, H_FLAG = 5, H_SPIN = 6;
-    private static final int X_DETONATE = 0, X_VORTEX = 1, X_DUST = 2, X_MELT = 3, X_GLITCH = 4, X_LAUNCH = 5, X_HYPERSPACE = 6, X_ZOOM = 7, X_SHATTER = 8;
+    private static final int E_CONVERGE = 0, E_RAIN = 1, E_PRINT = 2, E_WARP = 3, E_SPIRAL = 4, E_DEPTH = 5, E_SWEEP = 6, E_TILE = 7, E_RINGS = 8;
+    private static final int H_SHIMMER = 0, H_PULSE = 1, H_RIPPLE = 2, H_SHOW = 3, H_STORM = 4, H_FLAG = 5, H_SPIN = 6, H_HEARTBEAT = 7, H_PETALS = 8;
+    private static final int X_DETONATE = 0, X_VORTEX = 1, X_DUST = 2, X_MELT = 3, X_GLITCH = 4, X_LAUNCH = 5, X_HYPERSPACE = 6, X_ZOOM = 7, X_SHATTER = 8,
+            X_HEART = 9;
     private static final int[] COSMOS_HOLDS = {H_SHIMMER, H_PULSE, H_RIPPLE, H_STORM, H_FLAG, H_SPIN};
     private static final int[] FIREWORK_HOLDS = {H_SHIMMER, H_PULSE, H_RIPPLE, H_SHOW, H_FLAG, H_SPIN};
     private static final int[] COSMOS_EXITS = {X_DETONATE, X_VORTEX, X_DUST, X_MELT, X_GLITCH, X_HYPERSPACE, X_ZOOM, X_SHATTER};
@@ -60,10 +61,22 @@ final class Stage extends View {
     private static final int[] CALM_ENTERS = {E_CONVERGE, E_RAIN, E_PRINT, E_SWEEP};
     private static final int[] CALM_HOLDS = {H_SHIMMER, H_PULSE, H_FLAG};
     private static final int[] CALM_EXITS = {X_DUST, X_MELT};
-    private static final float[] ENTER_T = {1.3f, 1.75f, 1.6f, 1.3f, 1.9f, 1.8f, 1.5f, 1.7f};
-    private static final float[] EXIT_T = {2.6f, 1.9f, 2.3f, 2.5f, 1.7f, 2.7f, 1.6f, 1.7f, 2.0f};
-    private static final float CHARGE_T = 0.8f, VORTEX_T = 1.45f, GLITCH_T = 0.8f;
+    // The romance style keeps the gentler choreographies and plays its own ones (listed more than
+    // once) more often: wedding rings, a heartbeat, falling petals, the big heart.
+    private static final int[] ROMANCE_ENTERS = {E_CONVERGE, E_RAIN, E_PRINT, E_WARP, E_SPIRAL, E_DEPTH, E_SWEEP, E_RINGS, E_RINGS, E_RINGS};
+    private static final int[] ROMANCE_HOLDS = {H_SHIMMER, H_PULSE, H_RIPPLE, H_FLAG, H_SPIN, H_HEARTBEAT, H_HEARTBEAT, H_PETALS, H_PETALS};
+    private static final int[] ROMANCE_EXITS = {X_DETONATE, X_VORTEX, X_DUST, X_MELT, X_ZOOM, X_SHATTER, X_HEART, X_HEART, X_HEART};
+    private static final float[] ENTER_T = {1.3f, 1.75f, 1.6f, 1.3f, 1.9f, 1.8f, 1.5f, 1.7f, 2.3f};
+    private static final float[] EXIT_T = {2.6f, 1.9f, 2.3f, 2.5f, 1.7f, 2.7f, 1.6f, 1.7f, 2.0f, 3.0f};
+    private static final float CHARGE_T = 0.8f, VORTEX_T = 1.45f, GLITCH_T = 0.8f, HEART_T = 1.6f, BEAT_T = 1.15f;
+    /** The romance style's own colours: roses, golds for the rings, a petal pink and white. */
+    private static final int[] CHARM_COLORS = {0xFFFF5A8A, 0xFFFF8FB1, 0xFFE8304F, 0xFFFFD27A, 0xFFF4B942, 0xFFFFE9B0, 0xFFFFC2D4, 0xFFFFFFFF};
+    private static final int CHARMS = 96, HEARTLET = 0, PETAL = 1;
+    /** A petal falls freely, or towards a cell it lands on, rests there, and is blown away. */
+    private static final int FALLING = 0, LANDING = 1, RESTING = 2, BLOWN = 3;
     private static final int SPARKS = 2400, RINGS = 8, ROCKETS = 12, LIGHTS = 4, RIPPLES = 3, SPARK_COLORS = 6;
+    /** Spark colour indices past the logo's own: CHARM_COLORS, roses from ROSE, golds from GOLD (see colorOf). */
+    private static final int ROSE = SPARK_COLORS + K, GOLD = ROSE + 3;
     private static final int SHELLS = 8, PEONY = 0, WILLOW = 1, HALO = 2, CROSSETTE = 3, CHRYSANTHEMUM = 4;
     private static final int PALM = 5, BROCADE = 6, LOGO = 7;
     private static final int TWINKLE = 1, SPLIT = 2, CRACKLE = 4, TRAIL = 8, SMOKE = 16, RAY = 32;
@@ -117,6 +130,8 @@ final class Stage extends View {
     private final float[] fx = new float[CAP], fy = new float[CAP], gx = new float[CAP], gy = new float[CAP];
     private final float[] pa = new float[CAP], pw = new float[CAP], delay = new float[CAP], seed = new float[CAP];
     private final float[] pz = new float[CAP];
+    /** How far each cell is tinted towards the romance colours (gold on the rings, rose elsewhere); fades on its own. */
+    private final float[] pr = new float[CAP];
     private final boolean[] loose = new boolean[CAP];
     private final byte[] bk = new byte[CAP];
     private int count;
@@ -156,6 +171,21 @@ final class Stage extends View {
 
     private final float[] waveX = new float[RIPPLES], waveY = new float[RIPPLES], waveT = new float[RIPPLES];
     private int waveNext;
+
+    // Charms: the romance style's little hearts and rose petals, drawn over the logo as sprites with
+    // plain blending (sparks add light, which a bright picture washes out).
+    private final float[] charmX = new float[CHARMS], charmY = new float[CHARMS], charmVx = new float[CHARMS], charmVy = new float[CHARMS];
+    private final float[] charmAge = new float[CHARMS], charmLife = new float[CHARMS], charmSize = new float[CHARMS];
+    private final float[] charmAngle = new float[CHARMS], charmTurn = new float[CHARMS], charmRest = new float[CHARMS];
+    private final int[] charmColor = new int[CHARMS], charmCell = new int[CHARMS];
+    private final byte[] charmKind = new byte[CHARMS], charmState = new byte[CHARMS];
+    private int charmNext;
+    private float petalsDue;
+    private final Quads heartQuads, petalQuads;
+    private final Paint heartPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+    private final Paint petalPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+    private final float[] heartV = new float[CHARMS * 8], petalV = new float[CHARMS * 8], charmT = new float[CHARMS * 8];
+    private final int[] heartC = new int[CHARMS * 4], petalC = new int[CHARMS * 4];
 
     // Meshes: voxel faces (untextured; side, top/bottom and front faces in three painter-ordered
     // runs) and everything that glows (one soft sprite, tinted per vertex).
@@ -276,6 +306,36 @@ final class Stage extends View {
         for (int i = 0; i < CAP; i++) seed[i] = rnd.nextFloat();
         for (int k = 0; k < SPARK_COLORS; k++) sparkColors[k] = 0xFFFFFFFF;
         for (int w = 0; w < RIPPLES; w++) waveT[w] = -1;
+
+        Bitmap heart = PictureBackdrop.heartSprite(), petal = petalSprite();
+        heartQuads = new Quads(heart);
+        heartPaint.setShader(new BitmapShader(heart, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        petalQuads = new Quads(petal);
+        petalPaint.setShader(new BitmapShader(petal, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        for (int q = 0; q < CHARMS; q++) {
+            int t = q * 8;
+            charmT[t + 2] = SPRITE;
+            charmT[t + 4] = SPRITE;
+            charmT[t + 5] = SPRITE;
+            charmT[t + 7] = SPRITE;
+        }
+    }
+
+    /** A white rose petal filling a SPRITE-pixel square, notched at its rim, shaded towards its edge; tinted per quad. */
+    private static Bitmap petalSprite() {
+        Bitmap b = Bitmap.createBitmap(SPRITE, SPRITE, Bitmap.Config.ARGB_8888);
+        android.graphics.Path petal = new android.graphics.Path();
+        petal.moveTo(32f, 62f);
+        petal.cubicTo(14f, 54f, 6f, 32f, 12f, 14f);
+        petal.cubicTo(16f, 4f, 26f, 2f, 32f, 9f);
+        petal.cubicTo(38f, 2f, 48f, 4f, 52f, 14f);
+        petal.cubicTo(58f, 32f, 50f, 54f, 32f, 62f);
+        petal.close();
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new RadialGradient(32f, 38f, 34f, new int[] {0xFFFFFFFF, 0xFFF0F0F0, 0xFFC4C4C4}, new float[] {0f, 0.6f, 1f},
+                Shader.TileMode.CLAMP));
+        new Canvas(b).drawPath(petal, p);
+        return b;
     }
 
     private static Bitmap sprite() {
@@ -678,7 +738,9 @@ final class Stage extends View {
         RectF banner = hasPending && bannerOf != null ? bannerOf.get() : null;
         if (hasPending) bannerOf = null;
         if (banner != null) source.set(banner);
-        if (lively()) enterKind = banner != null ? E_TILE : chooseFrom(enterKind, pace == CALM ? CALM_ENTERS : ALL_ENTERS);
+        if (lively()) {
+            enterKind = banner != null ? E_TILE : chooseFrom(enterKind, pace == CALM ? CALM_ENTERS : style == ROMANCE ? ROMANCE_ENTERS : ALL_ENTERS);
+        }
         int reused = lively() && enterKind == E_CONVERGE ? (hasPending ? Math.min(count, pending.count) : count) : 0;
         ghost(reused);
         if (hasPending) adopt();
@@ -706,7 +768,16 @@ final class Stage extends View {
             float tx = target(gx[i], true), ty = target(gy[i], false);
             loose[i] = false;
             pw[i] = 0;
+            pr[i] = 0;
             switch (enterKind) {
+                case E_RINGS:
+                    // Each cell rides one of two interlaced rings, at its own angle, then leaves for its place.
+                    fx[i] = seed[i] * 6.2832f;
+                    fy[i] = (i & 1) == 0 ? -1f : 1f;
+                    delay[i] = 0.75f + seed[(i * 7 + 3) % count] * 0.55f;
+                    pa[i] = 0;
+                    pr[i] = 1f;
+                    break;
                 case E_TILE:
                     px[i] = source.left + gx[i] * source.width();
                     py[i] = source.top + (gy[i] - lift) * source.height();
@@ -809,9 +880,10 @@ final class Stage extends View {
     private void startHold() {
         phase = HOLD;
         phaseT = 0;
-        holdKind = chooseFrom(holdKind, pace == CALM ? CALM_HOLDS : style == COSMOS ? COSMOS_HOLDS : FIREWORK_HOLDS);
+        holdKind = chooseFrom(holdKind, pace == CALM ? CALM_HOLDS : style == COSMOS ? COSMOS_HOLDS : style == ROMANCE ? ROMANCE_HOLDS : FIREWORK_HOLDS);
         holdT = 3.0f + rnd.nextFloat() * 1.4f;
         beats = 0;
+        petalsDue = 0f;
         nextRocket = holdKind == H_SHOW ? 0.2f : 1.2f + rnd.nextFloat() * 2f;
         nextWave = 0.25f;
         for (int i = 0; i < count; i++) {
@@ -823,6 +895,8 @@ final class Stage extends View {
             backdrop.storm(holdT);
         } else if (holdKind == H_SPIN) {
             holdT = Math.max(holdT, 3.7f);
+        } else if (holdKind == H_HEARTBEAT || holdKind == H_PETALS) {
+            holdT = Math.max(holdT, 4.4f);
         }
     }
 
@@ -834,16 +908,43 @@ final class Stage extends View {
             } while (k == exitKind);
             exitKind = k;
         } else {
-            exitKind = chooseFrom(exitKind, pace == CALM ? CALM_EXITS : style == COSMOS ? COSMOS_EXITS : FIREWORK_EXITS);
+            exitKind = chooseFrom(exitKind, pace == CALM ? CALM_EXITS : style == COSMOS ? COSMOS_EXITS : style == ROMANCE ? ROMANCE_EXITS : FIREWORK_EXITS);
         }
         phase = EXIT;
         phaseT = 0;
         speed = quick ? 1.4f : 1f;
         burst = false;
+        beats = 0;
         float cx = art.centerX(), cy = art.centerY();
+        // The big heart, as tall as most of the logo box: (x^2 + y^2 - 1)^3 = x^2 y^3 spans 2.25 high.
+        float heart = logo.height() * 0.9f / 2.25f;
         for (int i = 0; i < count; i++) {
             loose[i] = false;
             switch (exitKind) {
+                case X_HEART: {
+                    // A third of the cells draw the outline, the rest fill the heart evenly.
+                    float hx, hy;
+                    if (seed[i] < 0.35f) {
+                        double a = seed[(i * 13 + 5) % count] * 2 * Math.PI;
+                        float dx = (float) Math.cos(a), dy = (float) Math.sin(a), in = 0f, out = 2f;
+                        for (int k = 0; k < 12; k++) {
+                            float m = (in + out) / 2;
+                            if (inHeart(dx * m, 0.2f + dy * m)) in = m;
+                            else out = m;
+                        }
+                        hx = dx * in;
+                        hy = 0.2f + dy * in;
+                    } else {
+                        do {
+                            hx = (rnd.nextFloat() * 2 - 1) * 1.15f;
+                            hy = rnd.nextFloat() * 2.25f - 1f;
+                        } while (!inHeart(hx, hy));
+                    }
+                    fx[i] = cx + hx * heart;
+                    fy[i] = logo.centerY() - (hy - 0.125f) * heart;
+                    delay[i] = seed[(i * 7 + 1) % count] * 0.3f;
+                    break;
+                }
                 case X_VORTEX: {
                     float dx = px[i] - cx, dy = (py[i] - cy) / 0.62f;
                     fx[i] = (float) Math.hypot(dx, dy);
@@ -906,6 +1007,12 @@ final class Stage extends View {
         if (quick && exitKind == X_DETONATE) {
             phaseT = CHARGE_T;
         }
+    }
+
+    /** Whether (x, y) is inside the heart (x^2 + y^2 - 1)^3 <= x^2 y^3, y pointing up: lobes up to 1.25, tip at -1. */
+    private static boolean inHeart(float x, float y) {
+        float a = x * x + y * y - 1;
+        return a * a * a <= x * x * y * y * y;
     }
 
     private static float hash01(int a, int b) {
@@ -1133,13 +1240,98 @@ final class Stage extends View {
         }
     }
 
+    /** A little heart or a petal in a free slot, or -1 when they are all flying. Sizes are half-widths. */
+    private int charm(int kind, float x, float y, float vxs, float vys, float life, float size, int color) {
+        for (int k = 0; k < CHARMS; k++) {
+            int i = (charmNext + k) % CHARMS;
+            if (charmAge[i] < charmLife[i]) continue;
+            charmNext = (i + 1) % CHARMS;
+            charmKind[i] = (byte) kind;
+            charmState[i] = FALLING;
+            charmCell[i] = -1;
+            charmX[i] = x;
+            charmY[i] = y;
+            charmVx[i] = vxs;
+            charmVy[i] = vys;
+            charmAge[i] = 0f;
+            charmLife[i] = life;
+            charmSize[i] = size;
+            charmColor[i] = color;
+            charmAngle[i] = (rnd.nextFloat() - 0.5f) * (kind == PETAL ? 6.2832f : 0.6f);
+            charmTurn[i] = (rnd.nextFloat() - 0.5f) * (kind == PETAL ? 2.4f : 0.8f);
+            return i;
+        }
+        return -1;
+    }
+
+    /** A rose petal falling from above the logo; some aim for one of its cells, to rest there a while. */
+    private void petal() {
+        boolean lands = count > 0 && rnd.nextFloat() < 0.4f;
+        int cellOf = lands ? rnd.nextInt(count) : -1;
+        float x = lands ? px[cellOf] + (rnd.nextFloat() - 0.5f) * cell * 4f : logo.left - logo.width() * 0.1f + rnd.nextFloat() * logo.width() * 1.2f;
+        float y = lands ? art.top - logo.height() * (0.15f + rnd.nextFloat() * 0.25f) : logo.top - logo.height() * (0.2f + rnd.nextFloat() * 0.6f);
+        int color = rnd.nextInt(5) == 0 ? CHARM_COLORS[7] : CHARM_COLORS[rnd.nextBoolean() ? 6 : 1];
+        int i = charm(PETAL, x, y, 0f, 80 * unit, 7f, (13f + rnd.nextFloat() * 7f) * unit, color);
+        if (i < 0 || !lands) return;
+        charmState[i] = LANDING;
+        charmCell[i] = cellOf;
+    }
+
+    /** A little heart floating up from (x, y). */
+    private void heartlet(float x, float y, float vxs, float vys, float life) {
+        charm(HEARTLET, x, y, vxs, vys, life, (8f + rnd.nextFloat() * 8f) * unit, CHARM_COLORS[rnd.nextInt(4) == 0 ? 7 : rnd.nextInt(3)]);
+    }
+
+    /** Sparks flying out of (x, y) along a heart's outline, so the outline itself grows outwards. */
+    private void heartWave(float x, float y, float speed, float life) {
+        for (int k = 0; k < 72; k++) {
+            double a = k / 72.0 * 2 * Math.PI;
+            float sin = (float) Math.sin(a);
+            float hx = 16 * sin * sin * sin;
+            float hy = -(float) (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) - 2.5f;
+            emit(x, y, hx / 17f * speed, hy / 17f * speed, life, 1.6f, 0, ROSE + k % 3, 0.03f, 1.3f, 0, -1);
+        }
+    }
+
+    /** One beat of the heartbeat hold: the logo blushes, a rosy light, a heart-shaped wave and two little hearts. */
+    private void heartbeat(float x, float y) {
+        for (int i = 0; i < count; i++) pr[i] = Math.max(pr[i], 0.7f);
+        glare(x, y, logo.width() * 0.7f, CHARM_COLORS[0]);
+        heartWave(x, y, 420 * unit, 0.9f);
+        for (int k = 0; k < 2; k++) {
+            heartlet(x + (rnd.nextFloat() - 0.5f) * art.width() * 0.8f, art.top + rnd.nextFloat() * art.height() * 0.5f,
+                    (rnd.nextFloat() - 0.5f) * 60 * unit, -(60 + rnd.nextFloat() * 60) * unit, 2.2f);
+        }
+    }
+
+    /** The big heart bursts: its cells fly apart, little hearts everywhere, a rosy ring and light. */
+    private void heartBurst(float x, float y) {
+        for (int i = 0; i < count; i++) {
+            float dx = px[i] - x, dy = py[i] - y, d = (float) Math.hypot(dx, dy) + 1f;
+            float v = (160 + rnd.nextFloat() * rnd.nextFloat() * 700) * unit;
+            vx[i] = dx / d * v;
+            vy[i] = dy / d * v - 60 * unit;
+            loose[i] = true;
+        }
+        for (int k = 0; k < 26; k++) {
+            float a = rnd.nextFloat() * 6.2832f, v = (250 + rnd.nextFloat() * 400) * unit;
+            heartlet(x, y, (float) Math.cos(a) * v, (float) Math.sin(a) * v * 0.75f, 1.6f + rnd.nextFloat() * 0.8f);
+        }
+        heartWave(x, y, 700 * unit, 1f);
+        ring(x, y, 900 * unit, 6 * s, CHARM_COLORS[0], 0.62f);
+        glare(x, y, logo.width(), CHARM_COLORS[1]);
+    }
+
     // ------------------------------------------------------------------ simulation
 
     private void update(float dt) {
         clock += dt;
         float t = dt * speed;
         phaseT += t;
-        for (int i = 0; i < count; i++) pw[i] = Math.max(0, pw[i] - dt * 2.5f);
+        for (int i = 0; i < count; i++) {
+            pw[i] = Math.max(0, pw[i] - dt * 2.5f);
+            pr[i] = Math.max(0, pr[i] - dt * 1.4f);
+        }
         switch (phase) {
             case ENTER:
                 enter(t);
@@ -1261,7 +1453,25 @@ final class Stage extends View {
                     pa[i] = Math.min(1f, u * 3f);
                     break;
                 }
+                case E_RINGS: {
+                    // Two golden rings side by side, turning opposite ways, tilted towards each other in
+                    // depth so they read as interlaced; then each cell glides off to its place in the logo.
+                    float radius = logo.height() * 0.3f, side = fy[i];
+                    float a = fx[i] + t * 2.4f * side, r = radius * (1f + (seed[(i * 11 + 2) % count] - 0.5f) * 0.16f);
+                    float rx = cx + side * radius * 0.62f + (float) Math.cos(a) * r, ry = cy + (float) Math.sin(a) * r * 0.92f;
+                    float u = (t - delay[i]) / 0.85f;
+                    float e = u <= 0 ? 0 : u >= 1 ? 1 : settle(u);
+                    place(i, rx + (tx - rx) * e, ry + (ty - ry) * e, inv);
+                    pz[i] = (float) Math.sin(a) * side * radius * 0.5f * (1 - e);
+                    pa[i] = Math.min(1f, t / 0.35f);
+                    pr[i] = 1f - e;
+                    break;
+                }
             }
+        }
+        if (enterKind == E_RINGS && t < 1.4f && count > 0 && rnd.nextFloat() < dt * 45f) {
+            int i = rnd.nextInt(count);
+            spark(px[i], py[i], (rnd.nextFloat() - 0.5f) * 50 * unit, -(20 + rnd.nextFloat() * 50) * unit, 0.5f, 2f, 0, GOLD + rnd.nextInt(3));
         }
         if (enterKind == E_PRINT && t < 1.3f && rnd.nextFloat() < dt * 40f) {
             float x = logo.left + rnd.nextFloat() * logo.width();
@@ -1290,6 +1500,20 @@ final class Stage extends View {
                 ring(cx, cy, 700 * unit, 4 * s, accent, 0.62f);
             }
         }
+        if (holdKind == H_HEARTBEAT) {
+            float b = (t % BEAT_T) / BEAT_T;
+            float k1 = (b - 0.05f) * 11f, k2 = (b - 0.27f) * 11f;
+            scale = 1f + 0.075f * ((float) Math.exp(-k1 * k1) + 0.7f * (float) Math.exp(-k2 * k2));
+            int beat = (int) (t / BEAT_T);
+            if (beat >= beats) {
+                beats = beat + 1;
+                heartbeat(cx, cy);
+            }
+        }
+        if (holdKind == H_PETALS && t < holdT - 0.9f) {
+            petalsDue += dt * 14f;
+            for (; petalsDue >= 1f; petalsDue -= 1f) petal();
+        }
         if (holdKind == H_RIPPLE && t >= nextWave) {
             int w = waveNext;
             waveNext = (waveNext + 1) % RIPPLES;
@@ -1309,7 +1533,8 @@ final class Stage extends View {
         for (int i = 0; i < count; i++) {
             float tx = target(gx[i], true), ty = target(gy[i], false);
             float x = cx + (tx - cx) * scale, y = cy + (ty - cy) * scale;
-            pz[i] = holdKind == H_SHIMMER ? (float) Math.sin(clock * 1.7f + gx[i] * 7f + gy[i] * 3f) * cell * 0.9f : 0f;
+            boolean shimmer = holdKind == H_SHIMMER || holdKind == H_PETALS;
+            pz[i] = shimmer ? (float) Math.sin(clock * 1.7f + gx[i] * 7f + gy[i] * 3f) * cell * 0.9f : 0f;
             if (holdKind == H_FLAG) {
                 float wave = (float) Math.sin(gx[i] * 9f - t * 3.4f + gy[i] * 1.2f);
                 pz[i] = wave * cell * 3.5f * flag;
@@ -1318,7 +1543,7 @@ final class Stage extends View {
                 x = cx + (tx - cx) * spinCos;
                 pz[i] = (tx - cx) * spinSin;
             }
-            if (holdKind == H_SHIMMER || holdKind == H_SHOW || holdKind == H_STORM) {
+            if (shimmer || holdKind == H_SHOW || holdKind == H_STORM) {
                 y += (float) Math.sin(clock * 2.1f + gx[i] * 9f + gy[i] * 4f) * cell * 0.22f;
             } else if (holdKind == H_RIPPLE) {
                 for (int w = 0; w < RIPPLES; w++) {
@@ -1344,7 +1569,7 @@ final class Stage extends View {
             spark(px[i], py[i], (rnd.nextFloat() - 0.5f) * 60 * unit, -40 * unit - rnd.nextFloat() * 80 * unit,
                     0.35f + rnd.nextFloat() * 0.4f, 2f, 0, 0);
         }
-        if (style == COSMOS) return;
+        if (style != FIREWORKS) return;
         if (t >= nextRocket) {
             if (holdKind == H_SHOW) {
                 salvo();
@@ -1518,6 +1743,37 @@ final class Stage extends View {
                 }
                 break;
             }
+            case X_HEART: {
+                float hcx = cx, hcy = logo.centerY();
+                if (t < HEART_T) {
+                    // The cells gather into the heart and blush, then it beats once (lub-dub) before it bursts.
+                    float b1 = (t - 1.15f) * 14f, b2 = (t - 1.38f) * 14f;
+                    float k = 1f + 0.12f * ((float) Math.exp(-b1 * b1) + 0.7f * (float) Math.exp(-b2 * b2));
+                    float pull = 1f - (float) Math.exp(-7f * dt);
+                    for (int i = 0; i < count; i++) {
+                        if (t < delay[i]) continue;
+                        float hx = hcx + (fx[i] - hcx) * k, hy = hcy + (fy[i] - hcy) * k;
+                        place(i, px[i] + (hx - px[i]) * pull, py[i] + (hy - py[i]) * pull, inv);
+                        pz[i] *= 1f - pull;
+                        pr[i] = Math.min(1f, (t - delay[i]) * 1.5f);
+                    }
+                    if (t >= 1.15f && beats == 0) {
+                        beats = 1;
+                        glare(hcx, hcy, logo.width() * 0.8f, CHARM_COLORS[0]);
+                    }
+                    break;
+                }
+                if (!burst) {
+                    burst = true;
+                    heartBurst(hcx, hcy);
+                }
+                physics(dt, 0.45f, -40);
+                for (int i = 0; i < count; i++) {
+                    pr[i] = 1f;
+                    pa[i] = Math.max(0f, pa[i] - dt * 1.3f);
+                }
+                break;
+            }
             case X_LAUNCH: {
                 for (int i = 0; i < count; i++) {
                     int c = Math.min(4, (int) (gx[i] * 5));
@@ -1605,6 +1861,7 @@ final class Stage extends View {
                 }
             }
         }
+        charms(dt);
         for (int i = 0; i < RINGS; i++) {
             if (ringLife[i] <= 0) continue;
             ringLife[i] -= dt * 1.25f;
@@ -1615,6 +1872,63 @@ final class Stage extends View {
         flash = Math.max(0, flash - dt * 3.2f);
         shake = Math.max(0, shake - dt);
         chroma = Math.max(0, chroma - dt * 2f);
+    }
+
+    /**
+     * Moves the hearts and petals on. Hearts drift up and slow down. Petals fall at their own slow
+     * pace, swaying; one aiming for a cell steers onto it, rests there riding the logo, and is blown
+     * away when its rest is over or the logo leaves.
+     */
+    private void charms(float dt) {
+        float drag = (float) Math.pow(0.25f, dt), fall = 90 * unit;
+        for (int i = 0; i < CHARMS; i++) {
+            if (charmAge[i] >= charmLife[i]) continue;
+            charmAge[i] += dt;
+            charmAngle[i] += charmTurn[i] * dt;
+            if (charmKind[i] == HEARTLET) {
+                charmVx[i] *= drag;
+                charmVy[i] = charmVy[i] * drag - 40 * unit * dt;
+            } else {
+                int j = charmCell[i];
+                boolean held = j >= 0 && j < count && phase == HOLD && pa[j] > 0.5f;
+                if (charmState[i] == RESTING) {
+                    charmRest[i] -= dt;
+                    if (held && charmRest[i] > 0f) {
+                        charmX[i] = px[j];
+                        charmY[i] = py[j] - charmSize[i] * 0.4f;
+                        charmAge[i] = Math.min(charmAge[i], charmLife[i] - 1.6f);
+                        continue;
+                    }
+                    charmState[i] = BLOWN;
+                    charmVx[i] = (rnd.nextBoolean() ? 1 : -1) * (160 + rnd.nextFloat() * 160) * unit;
+                    charmVy[i] = -(70 + rnd.nextFloat() * 90) * unit;
+                    charmTurn[i] *= 3f;
+                    charmLife[i] = charmAge[i] + 1.6f;
+                } else if (charmState[i] == LANDING) {
+                    if (!held) {
+                        charmState[i] = FALLING;
+                    } else if (charmY[i] >= py[j] - charmSize[i] * 0.4f) {
+                        charmState[i] = RESTING;
+                        charmRest[i] = 0.9f + rnd.nextFloat() * 1.1f;
+                        charmTurn[i] *= 0.1f;
+                        continue;
+                    } else {
+                        charmVx[i] += (px[j] - charmX[i]) * 3f * dt;
+                    }
+                }
+                if (charmState[i] == BLOWN) {
+                    charmVx[i] *= (float) Math.pow(0.7f, dt);
+                    charmVy[i] -= 15 * unit * dt;
+                } else {
+                    float sway = (float) Math.sin(charmAge[i] * 1.9f + i) * 70 * unit;
+                    charmVx[i] += (sway - charmVx[i]) * Math.min(1f, 1.5f * dt);
+                    charmVy[i] += (fall - charmVy[i]) * Math.min(1f, 2f * dt);
+                    if (charmY[i] > floorY) charmLife[i] = Math.min(charmLife[i], charmAge[i] + 0.5f);
+                }
+            }
+            charmX[i] += charmVx[i] * dt;
+            charmY[i] += charmVy[i] * dt;
+        }
     }
 
     /** Fast, then gliding into place: never past it, so nothing stops in mid-air and turns back. */
@@ -1682,9 +1996,49 @@ final class Stage extends View {
         c[o + 3] = color;
     }
 
-    /** Spark colours: 0..5 are the light palette, 6.. the logo's own cell colours. */
+    /** Spark colours: 0..5 are the light palette, 6.. the logo's own cell colours, ROSE.. the romance colours. */
     private int colorOf(int index) {
-        return index < SPARK_COLORS ? sparkColors[index] : slots[half + index - SPARK_COLORS];
+        return index < SPARK_COLORS ? sparkColors[index] : index < ROSE ? slots[half + index - SPARK_COLORS] : CHARM_COLORS[index - ROSE];
+    }
+
+    /** A quad `2 hw` wide and `2 hh` tall around (x, y), turned by `angle`, its corners in the sprite's order. */
+    private static void turned(float[] v, int q, float x, float y, float hw, float hh, float angle) {
+        float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
+        float ax = cos * hw, ay = sin * hw, bx = -sin * hh, by = cos * hh;
+        int o = q * 8;
+        v[o] = x - ax - bx;
+        v[o + 1] = y - ay - by;
+        v[o + 2] = x + ax - bx;
+        v[o + 3] = y + ay - by;
+        v[o + 4] = x + ax + bx;
+        v[o + 5] = y + ay + by;
+        v[o + 6] = x - ax + bx;
+        v[o + 7] = y - ay + by;
+    }
+
+    /**
+     * The hearts and petals, over the logo. A heart pops up past its size in its first quarter second;
+     * a petal tumbles, seen edge-on now and then. Both fade in, and out over their last moments.
+     */
+    private void drawCharms(Canvas c) {
+        int hq = 0, pq = 0;
+        for (int i = 0; i < CHARMS; i++) {
+            if (charmAge[i] >= charmLife[i]) continue;
+            float t = charmAge[i], alpha = Math.min(1f, Math.min(t / 0.25f, (charmLife[i] - t) / 0.6f));
+            if (charmKind[i] == HEARTLET) {
+                float pop = t < 0.25f ? (float) Math.sin(t / 0.25f * Math.PI * 0.75f) / (float) Math.sin(Math.PI * 0.75f) : 1f;
+                float h = charmSize[i] * pop;
+                turned(heartV, hq, charmX[i] + (float) Math.sin(t * 2.2f + i) * 4f * s, charmY[i], h, h, charmAngle[i]);
+                tint(heartC, hq++, Apps.withAlpha(charmColor[i], Math.round(235 * alpha)));
+            } else {
+                float flip = Math.abs((float) Math.cos(t * 2.6f + i * 1.7f));
+                if (charmState[i] == RESTING) flip = 1f;
+                turned(petalV, pq, charmX[i], charmY[i], charmSize[i] * (0.25f + 0.75f * flip), charmSize[i], charmAngle[i]);
+                tint(petalC, pq++, Apps.withAlpha(shaded(charmColor[i], 0.8f + 0.2f * flip, 255), Math.round(230 * alpha)));
+            }
+        }
+        petalQuads.draw(c, pq, petalV, charmT, petalC, quads, petalPaint);
+        heartQuads.draw(c, hq, heartV, charmT, heartC, quads, heartPaint);
     }
 
     private void buildMeshes(boolean withGlow) {
@@ -1708,6 +2062,10 @@ final class Stage extends View {
         for (int i = 0; i < count; i++) {
             if (pa[i] <= 0.01f) continue;
             int color = slots[bk[i]];
+            if (pr[i] > 0.01f) {
+                int romance = CHARM_COLORS[(phase == ENTER && enterKind == E_RINGS ? 3 : 0) + i % 3];
+                color = Apps.mix(color, romance, Math.min(1f, pr[i]));
+            }
             float white = pw[i];
             float near = 1f - Math.abs(gx[i] - sweep) / 0.09f;
             if (near > 0) white = Math.max(white, near * near * 0.7f);
@@ -1906,6 +2264,7 @@ final class Stage extends View {
                 drawLight(c, whiteLight, beamTint, art.centerX(), y, logo.width() * 0.62f, cell * 5f, fade);
                 drawLight(c, whiteLight, null, art.centerX(), y, logo.width() * 0.55f, cell * 1.5f, fade);
             }
+            drawCharms(c);
             drawRings(c);
             float fr = logo.width() * (0.45f + (1 - flash) * 0.9f);
             if (flash > 0.12f) drawLight(c, flashShader, null, flashX, flashY, fr, fr, flash);

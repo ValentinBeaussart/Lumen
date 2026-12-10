@@ -9,7 +9,10 @@ an entrance, a hold and an exit, never the same kind twice in a row.
 into cells kept by **coverage** (enough foreground pixels) and coloured by those pixels alone, so
 thin wordmarks stay whole; up to `CAP` (4000) cells, shuffled so caps thin evenly. A mosaic also
 carries the spark palette and the app's `Backdrop.Look`, built by the theme's backdrop. `apply` hands it to the cycle; `adopt` takes it
-at the next entrance.
+at the next entrance. A mosaic is stamped with the theme `era` it was built under (`setTheme` counts
+them): a build still running when the theme changes lands in the cache after `setTheme` cleared it,
+and its look belongs to the old backdrop, so a mosaic of another era is built again rather than
+handed to the new backdrop (a picture theme over Space crashed Lumen at a TV's start).
 
 ## The floor and the art
 

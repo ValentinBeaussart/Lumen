@@ -6,6 +6,12 @@ All notable changes to Lumen are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1.7] - 2026-12-10
+
+### Fixed
+
+- Lumen could crash once as the TV started with a picture theme (Notre mariage, Napoléon): an app's logo prepared for Space was handed to the picture.
+
 ## [1.8.1.6] - 2026-12-10
 
 ### Added
